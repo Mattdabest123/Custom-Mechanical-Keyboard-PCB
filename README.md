@@ -21,7 +21,7 @@ KB84 is a custom **84-key wireless TKL mechanical keyboard**, designed in KiCad.
 - nice!view display in the top-right corner
 - Light sensor for automatic backlight brightness
 - Numpad that attaches magnetically
-- Small separate board for the USB-C port and switches
+- Small separate board for the USB-C port, power switch and mode switch (needed for charging and wired use)
 
 **Planned in firmware (ZMK)**
 
