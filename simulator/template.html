@@ -47,7 +47,9 @@ h1{font:400 clamp(27px,4.4vw,42px)/1 "Dela Gothic One","National Park",sans-seri
 h2{font-size:20px;font-weight:700;line-height:1.2;margin:0 0 6px}
 p{margin:0 0 12px;color:var(--ink-soft);max-width:58ch}
 header{display:flex;justify-content:space-between;align-items:center;gap:16px}
-.intro{margin:10px 0 20px;color:var(--ink)}
+.intro{margin:0;color:var(--ink)}
+.lead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;margin:10px 0 18px}
+.lead label{white-space:nowrap}#fxNote{flex:1 0 100%;font-size:15px;margin:0}#fxNote:empty{display:none}
 
 /* ---- the case */
 .scroll{overflow-x:auto;padding:0 0 26px;margin:0 -16px;padding-inline:16px}
@@ -61,6 +63,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:16px}
 /* Backlight: one patch per LED on the plate, seen only through the gaps. */
 #leds{position:absolute;inset:0;filter:blur(calc(var(--u)*.085));opacity:calc(var(--lit,0)*var(--leak-max));transition:opacity .25s}
 #leds i{position:absolute;background:var(--leak);border-radius:30%;opacity:var(--o)}
+#leds.fx{--leak-max:1.25}
 #leds i.on{opacity:1;scale:1.09 1.14}
 
 /* ---- keycaps: a darker body with a smaller, lighter top set toward the back */
@@ -96,6 +99,18 @@ header{display:flex;justify-content:space-between;align-items:center;gap:16px}
 #guy{position:absolute;left:calc(var(--u)*15.25);top:calc(var(--u)*3);z-index:3;pointer-events:none}
 #poke{position:absolute;left:calc(var(--u)*15.75);top:calc(var(--u)*3.55);width:calc(var(--u)*2);height:calc(var(--u)*.93);z-index:3;padding:0;border:0;background:none;cursor:pointer;border-radius:3px}
 #poke:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+
+/* ---- the tour: he walks along the top edge of what he's saying */
+#tour{position:fixed;left:12px;right:12px;bottom:12px;z-index:10;max-width:860px;margin:auto;display:flex;align-items:center;gap:10px 24px;padding:14px 16px;background:var(--well);border:3px solid var(--ink);border-radius:3px}
+#tour[hidden],#tArrow[hidden]{display:none}
+#tGuy{position:absolute;bottom:100%;left:0;pointer-events:none}
+#tText{flex:1;margin:0;font-size:19px;line-height:1.35;color:var(--ink);max-width:none}
+#tText span+span{opacity:0}
+#tour .btns{flex:none;align-items:center;margin:0}
+#tCount{color:var(--ink-soft);font-size:15px;font-variant-numeric:tabular-nums}
+#tArrow{position:fixed;left:0;top:0;z-index:9;pointer-events:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 
 /* ---- what came out the other end */
 .out{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:baseline;margin-bottom:40px}
@@ -138,14 +153,19 @@ textarea{display:block;resize:vertical;min-height:84px;font-size:18px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0 0 24px;max-width:430px}dt{color:var(--ink-soft)}dd{margin:0;font-variant-numeric:tabular-nums}
 #log{height:210px;overflow:auto;margin:0;padding:8px 10px;background:var(--well);font:14px/1.5 "National Park",sans-serif;font-variant-numeric:tabular-nums;white-space:pre-wrap;tab-size:58px}
 @media(max-width:860px){.setup,.bench{grid-template-columns:minmax(0,1fr);gap:36px}.print{max-width:420px}}
+@media(max-width:640px){#tour{flex-direction:column;align-items:stretch}#tour .btns{justify-content:flex-end}#tCount{margin-right:auto}}
 @media(max-width:520px){.out{grid-template-columns:minmax(0,1fr)}#hid{text-align:left;order:1}.out .btns{order:2}}
 @media(prefers-reduced-motion:reduce){*,*::before{transition:none!important}}
 </style>
 </head>
 <body>
+<div id="tour" role="region" aria-label="Tutorial" hidden><canvas id="tGuy" aria-hidden="true"></canvas><p id="tText" aria-hidden="true"><span></span><span></span></p><div class="sr" id="tLive" aria-live="polite"></div>
+<div class="btns"><span id="tCount"></span><button class="btn quiet" id="tEnd"></button><button class="btn" id="tNext"></button></div></div>
+<canvas id="tArrow" aria-hidden="true" hidden></canvas>
 <main>
-<header><h1>KB84 simulator</h1><button class="btn" id="theme"></button></header>
-<p class="intro">Click a key, or just type. Click Fn to hold it. Firmware's still in progress.</p>
+<header><h1>KB84 simulator</h1><div class="tools"><button class="btn" id="tStart">Tutorial</button><button class="btn" id="theme"></button></div></header>
+<div class="lead"><p class="intro">Click a key, or just type. Click Fn to hold it. Firmware's still in progress.</p>
+<label>Light effect <select id="fx"><option value="solid">Solid</option><option value="wave">Wave</option><option value="breathe">Breathe</option><option value="ripple">Ripple</option><option value="twinkle">Twinkle</option></select></label><p id="fxNote" role="status"></p></div>
 <div class="scroll"><div id="case"><div id="plate"><div id="kb"><div id="leds" aria-hidden="true"></div><div id="oled"><canvas id="lcd" role="img"></canvas></div><canvas id="guy" aria-hidden="true"></canvas><button id="poke" aria-label="Poke the little guy"></button></div></div></div></div>
 
 <section class="out">
@@ -201,7 +221,7 @@ const byName={},byCode={};
 // LED driver register for one LED: the CS7-CS12 half starts at offset 8.
 const pwmReg=k=>(k.sw-1)*0x10+(k.cs<=6?k.cs-1:k.cs+1);
 // ---- saved to "flash": survives Restart, like the settings partition
-const DEF={slot:0,mode:["win","win","win","win","win"],paired:[true,false,false,false,false],level:40,on:true,auto:false,macros:{F3:"Hello from my KB84!"},needFn:true,guy:true};
+const DEF={slot:0,mode:["win","win","win","win","win"],paired:[true,false,false,false,false],level:40,on:true,auto:false,macros:{F3:"Hello from my KB84!"},needFn:true,guy:true,fx:"solid"};
 let flash;try{flash={...DEF,...JSON.parse(localStorage.kb84||"{}")}}catch{flash=structuredClone(DEF)}
 const save=()=>{try{localStorage.kb84=JSON.stringify(flash)}catch{}};
 const env={volt:3.92,chg:false,room:"indoor",scr:true,drv:true};
@@ -254,13 +274,13 @@ function fnAction(n){
 }
 function press(n){
   if(down.has(n))return;
-  const k=byName[n];lastKey=Date.now();strike(n);
+  const k=byName[n];lastKey=Date.now();saw.keys++;strike(n);hits.push({x:k.x,y:k.y,t:performance.now()/1000});if(hits.length>12)hits.shift();
   if(state==="sleep"){boot=Date.now();state="active";caps=false;log("pwr","woken by a key; the chip restarts and reloads its settings")}
   else if(state==="idle"){state="active";log("led","key pressed, backlight back on")}
   log("kscan",`${n} row ${k.row} col ${k.col} pressed`);
   if(n==="LFn"||n==="RFn"){down.set(n,null);draw();return}
   if(fn()&&fnAction(n)){down.set(n,null);draw();return}
-  if(!fn()&&!modHeld()&&Object.hasOwn(flash.macros,n)){down.set(n,null);emit(flash.macros[n],n);draw();return}
+  if(!fn()&&!modHeld()&&Object.hasOwn(flash.macros,n)){down.set(n,null);saw.macro=n;emit(flash.macros[n],n);draw();return}
   const out=(fn()&&{Insert:"Print Screen",Home:"Scroll Lock",PgUp:"Pause"}[n])||sent(n);
   down.set(n,out);
   if(n==="Caps")caps=!caps;
@@ -349,7 +369,7 @@ function draw(){
   const held=[...down.keys()].map(n=>byName[n]);
   [...$("cols").children].forEach((e,i)=>e.classList.toggle("on",held.length?held.some(k=>k.col===i):true));
   [...$("rows").children].forEach((e,i)=>e.classList.toggle("on",held.some(k=>k.row===i)));
-  const last=held.at(-1),pwm=Math.round(lv*2.55),hex=v=>"0x"+v.toString(16).toUpperCase().padStart(2,"0");
+  const last=held.at(-1),pwm=last?Math.round(lv*2.55*fxAt(last)):0,hex=v=>"0x"+v.toString(16).toUpperCase().padStart(2,"0");
   const rows=[["Power state",{active:"awake",idle:"idle, backlight off",sleep:"deep sleep, columns held high"}[state]],["Battery",`${env.volt.toFixed(2)} V, ${pct()}%${env.chg?", charging":""}`],["Backlight",env.drv?`${lv}%${flash.auto?", auto":""}${pct()<20&&lv?", low battery":""}`:"driver missing"],["Last key held",last?`${last.name}: LED SW${last.sw} CS${last.cs}`:"none"],["Its PWM register",last?`${hex(pwmReg(last))} = ${hex(pwm)}`:"none"]];
   $("chip").innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("");
   const o=[...down.values()].filter(Boolean);
@@ -367,6 +387,30 @@ function startup(){
   log("lcd",env.scr?"screen on":"no screen, carrying on");
   log("bt",`slot ${flash.slot+1}, ${flash.paired[flash.slot]?"connected":"advertising"}`);draw();sweep();
 }
+// ---- light effects: each one turns (key, seconds) into a brightness from 0 to 1 for that key's LED.
+// That's the same job the LED driver code will have, since every key has its own PWM register.
+const hits=[]; // recent presses, for Ripple
+const FX={
+  solid:()=>1,
+  wave:(k,t)=>.05+.95*(.5+.5*Math.sin(2*Math.PI*(k.x/9-t*.45)))**1.6,
+  breathe:(k,t)=>.08+.92*(.5-.5*Math.cos(2*Math.PI*t/4))**1.4,
+  ripple:(k,t)=>Math.min(1,hits.reduce((b,h)=>{const age=t-h.t,d=Math.hypot(k.x-h.x,k.y-h.y);return b+Math.exp(-(((d-age*9)/1.1)**2))*Math.max(0,1-age/1.3)},.12)),
+  twinkle:(k,t)=>{const r=(k.row*17+k.col)*.618%1;return .08+.92*Math.max(0,Math.sin(2*Math.PI*(t*(.18+r*.2)+r*7)))**4},
+};
+const fxNow=()=>calm.matches||!FX[flash.fx]?"solid":flash.fx,fxAt=k=>FX[fxNow()](k,performance.now()/1000);
+let fxLast=0,fxDrawn="";
+function fxDraw(now){
+  requestAnimationFrame(fxDraw);
+  const n=fxNow();if(now-fxLast<33||!level()||(n==="solid"&&fxDrawn==="solid"))return;
+  fxLast=now;fxDrawn=n;while(hits.length&&now/1000-hits[0].t>1.3)hits.shift();
+  const solid=n==="solid";$("leds").classList.toggle("fx",!solid);
+  for(const k of KEYS){const b=solid?0:fxAt(k),st=k.led.style;st.setProperty("--o",solid?k.glow:(b*(.6+k.glow*.5)).toFixed(3));st.scale=solid?"":`${(1+.05*b*b).toFixed(3)} ${(1+.16*b*b).toFixed(3)}`}
+}
+const fxNote=()=>{$("fxNote").textContent=calm.matches&&flash.fx!=="solid"?"Your computer is set to reduce motion, so the lights hold still.":""};
+$("fx").value=FX[flash.fx]?flash.fx:"solid";
+$("fx").onchange=e=>{flash.fx=e.target.value;flash.on=true;if(!flash.auto&&!flash.level)flash.level=40; // picking an effect turns the lights on
+  if(state==="idle")state="active";lastKey=Date.now();save();log("led",`${flash.fx} effect`);fxNote();e.target.blur();draw()};
+calm.addEventListener("change",fxNote);fxNote();
 // ---- the little guy: sleeps until you type enough to bother him, then nods off again
 const GW=60,GH=30,INK={G:"#93b57c",D:"#64845a",C:"#8fb0d6",c:"#5878a6",W:"#ece8d8",K:"#17211c",P:"#d98f78"};
 const NAP=[
@@ -379,35 +423,37 @@ const SIT=[
 ".GGGGGGGGGGG....",".GGDGGGGGDGG....",".GGGDDDDDGGG....",".DDD.....DDD...."];
 for(const pose of [NAP,SIT])pose.forEach((row,j)=>pose[j]=j%2?row.replace(/C/g,"c"):row); // nightcap stripes
 const BITS={z:["###","..#",".#.","#..","###"],heart:[".#.#.","#####","#####",".###.","..#.."],note:["..##","..#.","..#.","###.","###."],bang:["##","##","##","..","##"]};
+let tour=null;const saw={keys:0,macro:"",saved:"",touch:0}; // what the tour is waiting for
 const guy={energy:0,up:false,act:"",actT:0,look:0,arm:0,tick:0,fx:[]};
 const guyFx=(k,x,y)=>{guy.fx.push({k,x,y,t:0});if(guy.fx.length>4)guy.fx.shift()};
-function guyDo(act,fx){if(!flash.guy)return;if(!guy.up)guy.fx=[];guy.up=true;guy.energy=Math.max(guy.energy,5);guy.act=act;guy.actT=0;if(fx)guyFx(fx,40,8);guyDraw()}
+function guyDo(act,fx){if(!flash.guy&&!tour)return;if(!guy.up)guy.fx=[];guy.up=true;guy.energy=Math.max(guy.energy,5);guy.act=act;guy.actT=0;if(fx)guyFx(fx,40,8);guyDraw()}
 function guyHit(n){
-  if(!flash.guy)return;
+  if(!flash.guy&&!tour)return;
   const k=byName[n];guy.look=k?Math.sign(k.row-3):0;guy.arm^=1;guy.energy=Math.min(14,guy.energy+1);
   if(!guy.up&&guy.energy>=4)guyDo("hop","bang");       // fine, he's awake
   else if(guy.up&&n==="Enter")guyDo("hop");
   guyDraw();
 }
 function guyDraw(){
-  const c=$("guy"),show=flash.guy;c.style.display=$("poke").style.display=show?"":"none";if(!show)return;
-  const r=devicePixelRatio||1,u=$("kb").clientWidth/18.25,px=Math.max(1,Math.floor(u*r/20));
+  const c=$(tour?"tGuy":"guy"),show=flash.guy&&!tour;$("guy").style.display=$("poke").style.display=show?"":"none";if(!show&&!tour)return;
+  const r=devicePixelRatio||1,u=$("kb").clientWidth/18.25,px=tour?Math.round(3*r):Math.max(1,Math.floor(u*r/20));
   const w=GW*px,h=GH*px;if(c.width!==w||c.height!==h){c.width=w;c.height=h}
-  c.style.width=w/r+"px";c.style.height=h/r+"px";c.style.marginTop=u*1.52-h/r+"px";c.style.marginLeft=(u*3-w/r)/2+"px"; // feet stay on the Up key
+  c.style.width=w/r+"px";c.style.height=h/r+"px";if(!tour)c.style.marginTop=u*1.52-h/r+"px";if(!tour)c.style.marginLeft=(u*3-w/r)/2+"px"; // feet stay on the Up key
   const g=c.getContext("2d");g.clearRect(0,0,w,h);
   const d=(x,y,col)=>{g.fillStyle=INK[col]||col;g.fillRect(Math.round(x)*px,Math.round(y)*px,px,px)};
   const still=calm.matches;
   if(guy.up){
     const t=guy.actT,hop=still||guy.act!=="hop"?0:[0,2,5,7,7,5,2,0,1,0][t]||0,sx=still||guy.act!=="shake"?0:[-2,2,-2,2,-1,1][t]||0;
-    const busy=guy.energy>8,bob=!still&&busy&&guy.arm?1:0,x0=22+sx,y0=GH-SIT.length-hop+bob;
+    const walk=tour?.walking,point=tour?.at&&!walk&&!hop,busy=guy.energy>8||walk,bob=!still&&busy&&guy.arm?1:0,x0=22+sx,y0=GH-SIT.length-hop+bob;
     SIT.forEach((row,j)=>{if(bob&&j===SIT.length-2)return;[...row].forEach((ch,i)=>{if(ch!=="."&&!(bob&&j===SIT.length-1))d(x0+i,y0+j,ch)})});
     if(bob)[...SIT.at(-1)].forEach((ch,i)=>{if(ch!==".")d(x0+i,GH-1,ch)});
     const blink=guy.tick%34===0&&!hop,ey=y0+6+(guy.look>0?1:0)-(guy.look<0?1:0);
     for(const ex of [x0+2,x0+8]){if(guy.act==="shake"||blink){d(ex,ey+1,"K");d(ex+1,ey+1,"K")}else for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]])d(ex+a,ey+b,"K")}
-    if(hop)for(const a of[5,6])for(const b of[8,9])d(x0+a,y0+b,"K");else{d(x0+5,y0+9,"K");d(x0+6,y0+9,"K")}
+    if(hop||(tour?.talking&&guy.tick%4<2))for(const a of[5,6])for(const b of[8,9])d(x0+a,y0+b,"K");else{d(x0+5,y0+9,"K");d(x0+6,y0+9,"K")}
     // arms: both up in the air, or drumming along while you type
     const L=hop?-3:busy&&guy.arm?-1:1,R=hop?-3:busy&&!guy.arm?-1:1;
-    for(const i of[0,1]){d(x0-i,y0+11+Math.sign(L)*i+(hop?-1:0),"D");d(x0+12+i,y0+11+Math.sign(R)*i+(hop?-1:0),"D")}
+    if(point)[[12,10],[13,9],[13,8],[14,7],[14,6]].forEach(([a,b])=>d(x0+a+(!still&&guy.tick%8<4&&b<8?1:0),y0+b,"G"));
+    for(const i of[0,1]){d(x0-i,y0+11+Math.sign(L)*i+(hop?-1:0),"D");if(!point)d(x0+12+i,y0+11+Math.sign(R)*i+(hop?-1:0),"D")}
   }else{
     const y0=GH-NAP.length,breath=!still&&guy.tick%24<12,peek=guy.energy>0;
     if(breath)for(let i=17;i<22;i++)d(17+i,y0+3,"G");
@@ -420,11 +466,11 @@ function guyDraw(){
   if(!still)for(const f of guy.fx)stamp(f.k,f.x+(f.k==="z"?Math.round(Math.sin(f.t/4)):0),f.y-(f.t>>1),f.k==="heart"||f.k==="bang"?"P":"W");
 }
 setInterval(()=>{
-  if(!flash.guy||document.hidden)return;
-  guy.tick++;
+  if((!flash.guy&&!tour)||document.hidden)return;
+  guy.tick++;if(tour)tourTick();
   if(guy.tick%9===0&&guy.energy>0&&!down.size)guy.energy--;
   if(guy.act&&++guy.actT>9){guy.act="";guy.actT=0}
-  const out=state!=="active";                           // the keyboard dozes off, so does he
+  const out=state!=="active"&&!tour;                           // the keyboard dozes off, so does he
   if(guy.up&&!guy.act&&(guy.energy<=0||out)){guy.up=false;guy.energy=0}
   if(!guy.up&&!guy.energy&&guy.tick%16===0)guyFx("z",15,14);
   guy.fx.forEach(f=>f.t++);guy.fx=guy.fx.filter(f=>f.t<(f.k==="z"?24:12));
@@ -457,7 +503,7 @@ $("mText").oninput=()=>{drafts[picked]=$("mText").value};
 $("mClose").onclick=()=>{picked=null;$("editor").hidden=true;say("mMsg","")};
 $("mSave").onclick=()=>{const n=picked;
   try{flash.macros={...flash.macros,[n]:clean($("mText").value)}}catch(e){return say("mMsg",e.message,true)}
-  delete drafts[n];save();$("mText").value=flash.macros[n];say("mMsg",`Saved. Press ${n} to try it.`);log("cfg",`${n} macro saved, ${flash.macros[n].length} characters`);listMacros();draw()};
+  delete drafts[n];saw.saved=n;save();$("mText").value=flash.macros[n];say("mMsg",`Saved. Press ${n} to try it.`);log("cfg",`${n} macro saved, ${flash.macros[n].length} characters`);listMacros();draw()};
 // Fingerprints stay in memory only: nothing here is written to browser storage.
 const prints=new Map();let enroll=null,misses=0,lockUntil=0,ringTimer=0;
 ["Right thumb","Right index","Left thumb","Left index","Someone else"].forEach(f=>$("fFinger").append(el("option",{value:f,textContent:f})));
@@ -478,7 +524,7 @@ $("fFinger").onchange=canAdd;
 $("fAdd").onclick=()=>{const f=$("fFinger").value;if(prints.has(f))return say("fMsg",f+" is already added.",true);
   enroll={f,n:0};ring("wait");say("fMsg","Touch the sensor.")};
 $("sensor").onclick=()=>{
-  const f=$("fFinger").value;lastKey=Date.now();
+  const f=$("fFinger").value;lastKey=Date.now();saw.touch++;
   if(state==="sleep"){startup();log("pwr","woken by the fingerprint sensor")}
   else if(state==="idle"){state="active";draw()}
   if(enroll){
@@ -526,7 +572,7 @@ KEYS.forEach((k,idx)=>{
   b.innerHTML=`<span class="cap"><span class="top">${html}</span></span>`;k.el=b;$("kb").append(b);
   // No two LEDs look quite the same. The spread is fixed per key so it doesn't flicker.
   const vary=(idx*7919%97)/97,led=document.createElement("i"),lw=Math.min(w,2.4)*.98;
-  led.style.cssText=`left:${(k.x-lw/2)/18.25*100}%;top:${(k.y-.49)/6.5*100}%;width:${lw/18.25*100}%;height:${98/6.5}%;--o:${(.42+vary*.36).toFixed(2)}`;
+  led.style.cssText=`left:${(k.x-lw/2)/18.25*100}%;top:${(k.y-.49)/6.5*100}%;width:${lw/18.25*100}%;height:${98/6.5}%;--o:${k.glow=+(.42+vary*.36).toFixed(2)}`;
   k.led=led;$("leds").append(led);
   const hold=()=>{k.latch=!k.latch;k.latch?press(k.name):release(k.name);draw()};
   const start=()=>{engaged=true;if(!fn()&&!modHeld())pick(k.name);press(k.name)};
@@ -572,9 +618,98 @@ const goIdle=()=>{if(state!=="active")return;state="idle";log("led","45 s withou
 $("idle").onclick=()=>{unlatch();goIdle()};
 $("sleep").onclick=()=>{if(state==="sleep")return;unlatch();state="sleep";log("pwr","deep sleep, all columns held high so any key can wake it");draw()};
 $("power").onclick=()=>{unlatch();$("log").textContent="";startup()};
-listMacros();canAdd();
-setInterval(()=>{if(state==="active"&&!down.size&&Date.now()-lastKey>=45000)goIdle()},500);
+listMacros();canAdd();requestAnimationFrame(fxDraw);
+setInterval(()=>{if(state==="active"&&!tour&&!down.size&&Date.now()-lastKey>=45000)goIdle()},500);
 setInterval(()=>{if(state!=="active"||!flash.auto||!flash.on)return;const t=target(),v=Math.abs(t-lux)<1?t:lux+(t-lux)*.5;if(v!==lux){lux=v;log("als",`room is ${env.room==="day"?"daylight":env.room}, backlight moving to ${Math.round(v)}%`);draw()}},5000);
+// ---- the tutorial: the Tutorial button wakes him up, then he comes down and shows you around
+// Each step: at = what he points at, say = his line, goal = what you have to do (no goal: just press Next).
+const hasMacro=n=>Object.hasOwn(flash.macros,n),keyEl=n=>byName[n].el;
+const TOUR=[
+  {say:"Huh? Oh. Hi. I live on this keyboard, mostly asleep. Want me to show you how it works?",next:"Show me",end:"Go back to sleep"},
+  {at:()=>keyEl("G"),say:"Press a few keys. Use your own keyboard, or click the ones up there.",goal:()=>saw.keys>=5},
+  {at:()=>$("typed"),say:"Everything you press ends up here. It's what your computer would get."},
+  {id:"fn",at:()=>keyEl("LFn"),say:"Now click Fn. It stays down until you click it again.",goal:fn},
+  {at:()=>keyEl("Space"),enter(){tour.lit=flash.on},say:()=>flash.on?"See the little screen? It changed. Now press Space.":"See the little screen? It changed. It's dark in here though. Press Space.",goal:()=>flash.on!==tour.lit,needs:"fn"},
+  {at:()=>keyEl("Space"),enter(){tour.lit=flash.on},when:()=>!flash.on,say:"Hey! Who turned the lights off? Press Space again. Please.",goal:()=>flash.on,needs:"fn"},
+  {at:()=>keyEl("LFn"),when:fn,say:"Much better. Click Fn again to let it go.",goal:()=>!fn(),leave:()=>unlatch()},
+  {at:()=>$("fx"),enter(){tour.fx=flash.fx},say:"Every key has its own light. Pick an effect up here. I like Wave.",goal:()=>flash.fx!==tour.fx,wait:2600},
+  {at:()=>keyEl(tour.first),when:()=>tour.first=hasMacro("F3")?"F3":CAN_MACRO.find(hasMacro),say:()=>`This one's my favorite. Click ${tour.first}.`,goal:()=>saw.macro===tour.first&&(tour.did=true),wait:1800},
+  {at:()=>keyEl(tour.empty),when:()=>tour.empty=["F5",...CAN_MACRO].find(n=>!hasMacro(n)),say:()=>`${tour.did?"One key typed all that. It's called a macro. Let's make yours":"A key can type a whole message for you. Let's make one"}. Click ${tour.empty}.`,
+    goal:()=>picked&&picked!==tour.first&&(tour.mine=picked)},
+  {at:()=>$("mText"),when:()=>tour.mine,say:()=>`Write anything you like in the box, then click Save to keyboard.`,goal:()=>saw.saved&&(tour.mine=saw.saved)},
+  {at:()=>keyEl(tour.mine),when:()=>tour.mine&&hasMacro(tour.mine),say:()=>`Moment of truth. Click ${tour.mine}.`,goal:()=>saw.macro===tour.mine,wait:1800},
+  {at:()=>$("sensor"),say:"Last thing. This is the fingerprint sensor. Give it a touch.",goal:()=>saw.touch>0},
+  {at:()=>$("fAdd"),say:()=>prints.size?"Each finger you add can type its own text. You've got that one figured out.":"It doesn't know you yet. Add a finger here, and it can type text for you too."},
+  {say:()=>`That's everything. I'm going back to bed.${flash.guy?" Poke me if you get bored.":""} The Tutorial button's up top if you forget.`,next:"Good night"},
+];
+const val=v=>typeof v==="function"?v():v;
+let byKeys=false; // opened without a mouse, so move focus along with him
+function tourStart(){
+  if(tour||$("tStart").disabled)return;
+  $("tStart").disabled=true;unlatch();if(state!=="active")startup();lastKey=Date.now();
+  if(flash.guy){guy.up=false;guyDo("hop","bang")}                             // he wakes up on his key first
+  setTimeout(tourOpen,flash.guy?1100:0);
+}
+function tourOpen(){
+  tour={i:-1,x:null,since:0,shown:0,line:"",mine:"",first:"",empty:""};
+  Object.assign(guy,{up:true,energy:5,act:"",fx:[],look:0});
+  $("tour").hidden=false;tourGo(0);if(byKeys)$("tNext").focus();
+}
+function tourGo(i){
+  while(i<TOUR.length&&TOUR[i].when&&!TOUR[i].when())i++;
+  if(i>=TOUR.length)return tourStop();
+  const s=TOUR[i];Object.assign(tour,{i,done:0,since:Date.now(),at:null});
+  Object.assign(saw,{keys:0,macro:"",saved:"",touch:0});s.enter?.();
+  tour.at=s.at?.()||null;
+  $("tNext").textContent=s.next||(s.goal?"Skip this":"Next");$("tEnd").textContent=s.end||"End tutorial";$("tEnd").hidden=i===TOUR.length-1;
+  $("tCount").textContent=i?`${i} of ${TOUR.length-1}`:"";
+  tour.line=val(s.say);$("tLive").textContent=tour.line;tour.shown=calm.matches?tour.line.length:0;
+  if(i===0)guyDo("hop");
+  if(!tour.at)guy.look=0;
+  tourText();document.body.style.paddingBottom=$("tour").offsetHeight+110+"px";tourScroll();tourPlace();guyDraw();
+}
+function tourText(){const[a,b]=$("tText").children,t=tour.line,n=tour.shown;a.textContent=t.slice(0,n);b.textContent=t.slice(n)}
+function tourScroll(){ // bring what he's pointing at into the space above him
+  const t=tour.at;if(!t)return;
+  const sc=$("case").parentElement,isKey=t.classList.contains("key"),k=t.getBoundingClientRect(),v=sc.getBoundingClientRect();
+  if(isKey&&(k.left<v.left+20||k.right>v.right-20))sc.scrollLeft+=k.left+k.width/2-v.left-v.width/2;
+  const room=innerHeight-$("tour").offsetHeight-110,c=$("case").getBoundingClientRect(),b=isKey&&c.height<room-40?c:k;
+  if(b.top<34||b.bottom>room)scrollBy({top:b.top-Math.max(40,(room-b.height)/2),behavior:calm.matches?"auto":"smooth"});
+}
+function tourPlace(){
+  const g=$("tGuy"),box=$("tour").getBoundingClientRect(),t=tour.at?.getBoundingClientRect(),mid=84; // his middle, in the 180 px wide drawing
+  const want=Math.max(30,Math.min(box.width-40,t?t.left+t.width/2-box.left-24:60)); // stand a little to the left, pointing right
+  if(tour.x===null||calm.matches)tour.x=want;
+  const gap=want-tour.x;tour.walking=Math.abs(gap)>2;
+  if(tour.walking){tour.x+=Math.sign(gap)*Math.min(Math.abs(gap),Math.max(12,Math.abs(gap)/6));guy.arm^=1}
+  g.style.left=Math.round(tour.x-mid)+"px";
+  const a=$("tArrow");a.hidden=!t||!!tour.done;if(a.hidden)return;
+  if(!a.dataset.drawn){ // a pixel arrow: light, with a dark edge so it shows up on anything
+    a.dataset.drawn=1;a.width=9;a.height=11;a.style.cssText="width:27px;height:33px;image-rendering:pixelated";const c=a.getContext("2d");
+    const rows=["..KKKKK..","..KWWWK..","..KWWWK..","..KWWWK..","KKKWWWKKK","KWWWWWWWK",".KWWWWWK.","..KWWWK..","...KWK...","....K...."];
+    rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch!=="."){c.fillStyle=INK[ch];c.fillRect(x,y,1,1)}}));
+  }
+  const bob=calm.matches?0:[0,3,6,3][(guy.tick>>1)%4];
+  a.style.transform=`translate(${Math.round(Math.max(2,Math.min(innerWidth-30,t.left+Math.min(t.width/2,300)-13)))}px,${Math.round(Math.max(2,t.top-30-bob))}px)`;
+}
+function tourTick(){
+  const s=TOUR[tour.i],now=Date.now();
+  guy.up=true;guy.energy=Math.max(guy.energy,3);
+  tour.talking=tour.shown<tour.line.length;
+  if(tour.talking)tour.shown=Math.min(tour.line.length,tour.shown+4);
+  tourText();if(tour.at&&!guy.act)guy.look=-1;tourPlace();
+  if(tour.done){if(now>=tour.done)tourGo(tour.i+1);return}
+  if(now-tour.since<500)return;
+  if(s.goal?.()){tour.done=now+(s.wait||900);tour.shown=tour.line.length;if(!guy.act)guyDo("hop","heart")}
+  else if(s.needs==="fn"&&!fn())tourGo(TOUR.findIndex(x=>x.id==="fn"));       // Fn got let go too early
+}
+function tourStop(){
+  if(!tour)return;tour=null;
+  $("tour").hidden=$("tArrow").hidden=true;$("tStart").disabled=false;document.body.style.paddingBottom="";unlatch();
+  lastKey=Date.now();if(flash.guy)guyDo("hop");guyDraw();
+}
+$("tNext").onclick=()=>{TOUR[tour.i].leave?.();tourGo(tour.i+1)};
+$("tEnd").onclick=tourStop;$("tStart").onclick=e=>{byKeys=!e.detail;tourStart()};
 new ResizeObserver(()=>{lcd();guyDraw()}).observe($("oled"));
 startup();
 </script>
