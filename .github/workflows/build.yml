@@ -1,0 +1,10 @@
+name: Build firmware
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  zmk:
+    # Keep this commit the same as the one in config/west.yml.
+    uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@603bc3c75759ae59ead26d7e772f91157833a2e8
+    with:
+      fallback_binary: hex

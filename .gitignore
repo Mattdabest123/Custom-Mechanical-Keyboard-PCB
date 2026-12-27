@@ -1,0 +1,7 @@
+# Downloaded tools and sources (recreate with scripts/setup.sh)
+/.venv/
+/.tools/
+/workspace/
+/build/
+__pycache__/
+.DS_Store
