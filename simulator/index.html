@@ -105,7 +105,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:16px}
 
 /* ---- the tour: he walks along the top edge of what he's saying */
 #tour{position:fixed;left:12px;right:12px;bottom:12px;z-index:10;max-width:860px;margin:auto;display:flex;align-items:center;gap:10px 24px;padding:14px 16px;background:var(--well);border:3px solid var(--ink);border-radius:3px}
-#tour[hidden],#tArrow[hidden]{display:none}
+#tour[hidden],#tArrow[hidden],#tShade[hidden]{display:none}
+#tShade{position:fixed;inset:0;width:100%;height:100%;z-index:8}
 #tGuy{position:absolute;bottom:100%;left:0;pointer-events:none}
 #tText{flex:1;margin:0;font-size:19px;line-height:1.35;color:var(--ink);max-width:none}
 #tText span+span{opacity:0}
@@ -164,6 +165,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0 0 24px;max-
 <body>
 <div id="tour" role="region" aria-label="Tutorial" hidden><canvas id="tGuy" aria-hidden="true"></canvas><p id="tText" aria-hidden="true"><span></span><span></span></p><div class="sr" id="tLive" aria-live="polite"></div>
 <div class="btns"><span id="tCount"></span><button class="btn quiet" id="tEnd"></button><button class="btn" id="tNext"></button></div></div>
+<canvas id="tShade" aria-hidden="true" hidden></canvas>
 <canvas id="tArrow" aria-hidden="true" hidden></canvas>
 <main>
 <header><h1>KB84 simulator</h1><div class="tools"><button class="btn" id="tStart">Tutorial</button><button class="btn" id="theme"></button></div></header>
@@ -625,25 +627,25 @@ listMacros();canAdd();requestAnimationFrame(fxDraw);
 setInterval(()=>{if(state==="active"&&!tour&&!down.size&&Date.now()-lastKey>=45000)goIdle()},500);
 setInterval(()=>{if(state!=="active"||!flash.auto||!flash.on)return;const t=target(),v=Math.abs(t-lux)<1?t:lux+(t-lux)*.5;if(v!==lux){lux=v;log("als",`room is ${env.room==="day"?"daylight":env.room}, backlight moving to ${Math.round(v)}%`);draw()}},5000);
 // ---- the tutorial: the Tutorial button wakes him up, then he comes down and shows you around
-// Each step: at = what he points at, say = his line, goal = what you have to do (no goal: just press Next).
+// Each step: at = what he points at, show = what stays lit (just "at" if left out), say = his line, goal = what you have to do (no goal: just press Next).
 const hasMacro=n=>Object.hasOwn(flash.macros,n),keyEl=n=>byName[n].el;
 const TOUR=[
   {say:"Huh? Oh. Hi. I live on this keyboard, mostly asleep. Want me to show you how it works?",next:"Show me",end:"Go back to sleep"},
-  {at:()=>keyEl("G"),say:"Press a few keys. Use your own keyboard, or click the ones up there.",goal:()=>saw.keys>=5},
+  {at:()=>keyEl("G"),say:"Press a few keys. Use your own keyboard, or click the ones up there.",show:()=>[$("case"),$("typed")],goal:()=>saw.keys>=5},
   {at:()=>$("typed"),say:"Everything you press ends up here. It's what your computer would get."},
-  {id:"fn",at:()=>keyEl("LFn"),say:"Now click Fn. It stays down until you click it again.",goal:fn},
-  {at:()=>keyEl("Space"),enter(){tour.lit=flash.on},say:()=>flash.on?"See the little screen? It changed. Now press Space.":"See the little screen? It changed. It's dark in here though. Press Space.",goal:()=>flash.on!==tour.lit,needs:"fn"},
-  {at:()=>keyEl("Space"),enter(){tour.lit=flash.on},when:()=>!flash.on,say:"Hey! Who turned the lights off? Press Space again. Please.",goal:()=>flash.on,needs:"fn"},
+  {id:"fn",at:()=>keyEl("LFn"),say:"Now click Fn. It stays down until you click it again.",show:()=>[keyEl("LFn"),$("oled")],goal:fn},
+  {at:()=>keyEl("Space"),when:fn,enter(){tour.lit=flash.on},say:()=>flash.on?"See the little screen? It changed. Now press Space.":"See the little screen? It changed. It's dark in here though. Press Space.",show:()=>[keyEl("Space"),keyEl("LFn"),$("oled")],goal:()=>flash.on!==tour.lit,needs:fn,back:"fn"},
+  {at:()=>keyEl("Space"),enter(){tour.lit=flash.on},when:()=>!flash.on&&fn(),say:"Hey! Who turned the lights off? Press Space again. Please.",show:()=>[$("case")],goal:()=>flash.on,needs:fn,back:"fn"},
   {at:()=>keyEl("LFn"),when:fn,say:"Much better. Click Fn again to let it go.",goal:()=>!fn(),leave:()=>unlatch()},
-  {at:()=>$("fx"),enter(){tour.fx=flash.fx},say:"Every key has its own light. Pick an effect up here. I like Wave.",goal:()=>flash.fx!==tour.fx,wait:2600},
-  {at:()=>keyEl(tour.first),when:()=>tour.first=hasMacro("F3")?"F3":CAN_MACRO.find(hasMacro),say:()=>`This one's my favorite. Click ${tour.first}.`,goal:()=>saw.macro===tour.first&&(tour.did=true),wait:1800},
-  {at:()=>keyEl(tour.empty),when:()=>tour.empty=["F5",...CAN_MACRO].find(n=>!hasMacro(n)),say:()=>`${tour.did?"One key typed all that. It's called a macro. Let's make yours":"A key can type a whole message for you. Let's make one"}. Click ${tour.empty}.`,
+  {at:()=>$("fx"),enter(){tour.fx=flash.fx},say:"Every key has its own light. Pick an effect up here. I like Wave.",show:()=>[$("fx").parentElement,$("case")],goal:()=>flash.fx!==tour.fx,wait:2600},
+  {at:()=>keyEl(tour.first),when:()=>tour.first=hasMacro("F3")?"F3":CAN_MACRO.find(hasMacro),say:()=>`This one's my favorite. Click ${tour.first}.`,show:()=>[keyEl(tour.first),$("typed")],goal:()=>saw.macro===tour.first&&(tour.did=true),wait:1800},
+  {id:"pick",at:()=>keyEl(tour.empty),when:()=>tour.empty=["F5",...CAN_MACRO].find(n=>!hasMacro(n)),say:()=>`${tour.did?"One key typed all that. It's called a macro. Let's make yours":"A key can type a whole message for you. Let's make one"}. Click ${tour.empty}.`,
     goal:()=>picked&&picked!==tour.first&&(tour.mine=picked)},
-  {at:()=>$("mText"),when:()=>tour.mine,say:()=>`Write anything you like in the box, then click Save to keyboard.`,goal:()=>saw.saved&&(tour.mine=saw.saved)},
-  {at:()=>keyEl(tour.mine),when:()=>tour.mine&&hasMacro(tour.mine),say:()=>`Moment of truth. Click ${tour.mine}.`,goal:()=>saw.macro===tour.mine,wait:1800},
+  {at:()=>$("mText"),when:()=>tour.mine,say:()=>`Write anything you like in the box, then click Save to keyboard.`,show:()=>[$("editor")],goal:()=>saw.saved&&(tour.mine=saw.saved),needs:()=>picked,back:"pick"},
+  {at:()=>keyEl(tour.mine),when:()=>tour.mine&&hasMacro(tour.mine),say:()=>`Moment of truth. Click ${tour.mine}.`,show:()=>[keyEl(tour.mine),$("typed")],goal:()=>saw.macro===tour.mine,wait:1800},
   {at:()=>$("sensor"),say:"Last thing. This is the fingerprint sensor. Give it a touch.",goal:()=>saw.touch>0},
-  {at:()=>$("fAdd"),say:()=>prints.size?"Each finger you add can type its own text. You've got that one figured out.":"It doesn't know you yet. Add a finger here, and it can type text for you too."},
-  {say:()=>`That's everything. I'm going back to bed.${flash.guy?" Poke me if you get bored.":""} The Tutorial button's up top if you forget.`,next:"Good night"},
+  {at:()=>$("fAdd"),say:()=>prints.size?"Each finger you add can type its own text. You've got that one figured out.":"It doesn't know you yet. Add a finger here, and it can type text for you too.",show:()=>[$("fAdd").closest("section")]},
+  {at:()=>$("tStart"),say:()=>`That's everything. I'm going back to bed.${flash.guy?" Poke me if you get bored.":""} The Tutorial button's up top if you forget.`,next:"Good night"},
 ];
 const val=v=>typeof v==="function"?v():v;
 let byKeys=false; // opened without a mouse, so move focus along with him
@@ -656,14 +658,14 @@ function tourStart(){
 function tourOpen(){
   tour={i:-1,x:null,since:0,shown:0,line:"",mine:"",first:"",empty:""};
   Object.assign(guy,{up:true,energy:5,act:"",fx:[],look:0});
-  $("tour").hidden=false;tourGo(0);if(byKeys)$("tNext").focus();
+  $("tour").hidden=$("tShade").hidden=false;tour.dark=performance.now();tourGo(0);tourAim();if(byKeys)$("tNext").focus();
 }
 function tourGo(i){
   while(i<TOUR.length&&TOUR[i].when&&!TOUR[i].when())i++;
   if(i>=TOUR.length)return tourStop();
   const s=TOUR[i];Object.assign(tour,{i,done:0,since:Date.now(),at:null});
   Object.assign(saw,{keys:0,macro:"",saved:"",touch:0});s.enter?.();
-  tour.at=s.at?.()||null;
+  tour.at=s.at?.()||null;tour.show=s.show?.()||(tour.at?[tour.at]:[]);tour.iris=performance.now();
   $("tNext").textContent=s.next||(s.goal?"Skip this":"Next");$("tEnd").textContent=s.end||"End tutorial";$("tEnd").hidden=i===TOUR.length-1;
   $("tCount").textContent=i?`${i} of ${TOUR.length-1}`:"";
   tour.line=val(s.say);$("tLive").textContent=tour.line;tour.shown=calm.matches?tour.line.length:0;
@@ -686,7 +688,23 @@ function tourPlace(){
   const gap=want-tour.x;tour.walking=Math.abs(gap)>2;
   if(tour.walking){tour.x+=Math.sign(gap)*Math.min(Math.abs(gap),Math.max(12,Math.abs(gap)/6));guy.arm^=1}
   g.style.left=Math.round(tour.x-mid)+"px";
-  const a=$("tArrow");a.hidden=!t||!!tour.done;if(a.hidden)return;
+}
+// Black out the page and leave holes over what matters. Runs every frame so the holes stay put while the page scrolls.
+function tourAim(){
+  if(!tour)return;requestAnimationFrame(tourAim);
+  const now=performance.now(),c=$("tShade"),W=document.documentElement.clientWidth,H=document.documentElement.clientHeight,still=calm.matches;
+  const ease=t=>1-(1-Math.min(1,t))**3,grow=still?0:240*(1-ease((now-tour.iris)/450)),dim=.86*(still?1:ease((now-tour.dark)/400));
+  const holes=tour.show.filter(e=>e.offsetParent&&getComputedStyle(e).visibility!=="hidden").map(e=>{const r=e.getBoundingClientRect(),p=e.classList.contains("key")?1:{oled:2,case:6,tStart:5}[e.id]??10;
+    return[r.left-p,r.top-p,r.width+2*p,r.height+2*p+(e.id==="case"?9:0)].map(Math.round)});
+  const key=[W,H,grow.toFixed(1),dim.toFixed(3),holes].join();
+  if(key!==tour.key){
+    tour.key=key;if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+    const g=c.getContext("2d");g.clearRect(0,0,W,H);g.fillStyle=`rgb(5 9 8/${dim})`;g.fillRect(0,0,W,H);
+    for(const[x,y,w,h]of holes)g.clearRect(x-grow,y-grow,w+2*grow,h+2*grow);
+    // The same holes are cut out of the element itself, so only what's lit can be clicked.
+    c.style.clipPath=`path(evenodd,"M0 0H${W}V${H}H0Z${holes.map(([x,y,w,h])=>`M${x} ${y}h${w}v${h}h${-w}Z`).join("")}")`;
+  }
+  const t=tour.at?.getBoundingClientRect(),a=$("tArrow");a.hidden=!t||!t.width||!!tour.done;if(a.hidden)return;
   if(!a.dataset.drawn){ // a pixel arrow: light, with a dark edge so it shows up on anything
     a.dataset.drawn=1;a.width=9;a.height=11;a.style.cssText="width:27px;height:33px;image-rendering:pixelated";const c=a.getContext("2d");
     const rows=["..KKKKK..","..KWWWK..","..KWWWK..","..KWWWK..","KKKWWWKKK","KWWWWWWWK",".KWWWWWK.","..KWWWK..","...KWK...","....K...."];
@@ -704,15 +722,17 @@ function tourTick(){
   if(tour.done){if(now>=tour.done)tourGo(tour.i+1);return}
   if(now-tour.since<500)return;
   if(s.goal?.()){tour.done=now+(s.wait||900);tour.shown=tour.line.length;if(!guy.act)guyDo("hop","heart")}
-  else if(s.needs==="fn"&&!fn())tourGo(TOUR.findIndex(x=>x.id==="fn"));       // Fn got let go too early
+  else if(s.needs&&!s.needs())tourGo(TOUR.findIndex(x=>x.id===s.back));       // Fn let go too early, or the editor closed
 }
 function tourStop(){
   if(!tour)return;tour=null;
-  $("tour").hidden=$("tArrow").hidden=true;$("tStart").disabled=false;document.body.style.paddingBottom="";unlatch();
+  $("tour").hidden=$("tArrow").hidden=$("tShade").hidden=true;$("tStart").disabled=false;document.body.style.paddingBottom="";unlatch();
   lastKey=Date.now();if(flash.guy)guyDo("hop");guyDraw();
 }
 $("tNext").onclick=()=>{TOUR[tour.i].leave?.();tourGo(tour.i+1)};
-$("tEnd").onclick=tourStop;$("tStart").onclick=e=>{byKeys=!e.detail;tourStart()};
+$("tEnd").onclick=tourStop;
+$("tShade").onpointerdown=e=>{e.preventDefault();if(!guy.act)guyDo("shake")}; // not there
+$("tStart").onclick=e=>{byKeys=!e.detail;tourStart()};
 new ResizeObserver(()=>{lcd();guyDraw()}).observe($("oled"));
 startup();
 </script>
