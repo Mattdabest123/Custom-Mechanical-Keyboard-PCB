@@ -4,9 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KB84 simulator</title>
+<script>
+// Runs before the page draws, so it never flashes the wrong colors.
+// Follows the computer's setting until the button is used.
+const systemDark=matchMedia("(prefers-color-scheme:dark)");
+let theme=null;try{theme=localStorage.kb84theme}catch{}
+const isDark=()=>theme==="dark"||(theme!=="light"&&systemDark.matches);
+const applyTheme=()=>{document.documentElement.dataset.theme=isDark()?"dark":"light"};
+applyTheme();
+</script>
 <style>
-:root{--bg:#e9ebee;--ink:#1b1f24;--sub:#55606b;--line:#c3c9d0;--panel:#f7f8f9;--accent:#0b6a62;--case:#23272c}
-@media(prefers-color-scheme:dark){:root{--bg:#15181b;--ink:#e6e9ec;--sub:#9aa5b0;--line:#363d44;--panel:#1e2226;--accent:#5cc4b8;--case:#0c0e10}}
+:root{color-scheme:light;--bg:#e9ebee;--ink:#1b1f24;--sub:#55606b;--line:#c3c9d0;--panel:#f7f8f9;--accent:#0b6a62;--case:#23272c}
+:root[data-theme=dark]{color-scheme:dark;--bg:#15181b;--ink:#e6e9ec;--sub:#9aa5b0;--line:#363d44;--panel:#1e2226;--accent:#5cc4b8;--case:#0c0e10}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
 main{max-width:1180px;margin:auto;padding:20px 16px 40px}
@@ -47,12 +56,13 @@ textarea{resize:vertical;min-height:70px;margin-top:4px}
 .touch{display:flex;align-items:center;gap:14px;margin-bottom:8px}
 #sensor{flex:none;width:76px;height:76px;border-radius:50%;border:6px solid #7d8790;background:#23272c;color:#fff;font:13px system-ui,sans-serif;cursor:pointer}
 #sensor.wait{border-color:#3d7fe0}#sensor.ok{border-color:#2ea05a}#sensor.no{border-color:#d0402f}
-@media(prefers-color-scheme:dark){.msg.bad{color:#ff9a8f}}
+[data-theme=dark] .msg.bad{color:#ff9a8f}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 </style>
 </head>
 <body>
 <main>
-<h1>KB84 simulator</h1>
+<header><h1>KB84 simulator</h1><button class="btn" id="theme"></button></header>
 <p>Click keys or type on your own keyboard. Click either Fn key to hold it down, then press a second key. This imitates the planned behavior; it does not run the real firmware.</p>
 <div class="scroll"><div id="case"><div id="kb"><div id="oled"><canvas id="lcd" width="160" height="68" aria-label="Keyboard screen"></canvas></div></div></div></div>
 <div class="grid">
@@ -222,6 +232,10 @@ function startup(){
   log("lcd",env.scr?"screen on":"no screen, carrying on");
   log("bt",`slot ${flash.slot+1}, ${flash.paired[flash.slot]?"connected":"advertising"}`);draw();
 }
+// ---- light and dark mode
+const showTheme=()=>{applyTheme();$("theme").textContent=isDark()?"Light mode":"Dark mode"};
+$("theme").onclick=()=>{theme=isDark()?"light":"dark";try{localStorage.kb84theme=theme}catch{}showTheme()};
+systemDark.addEventListener("change",showTheme);showTheme();
 // ---- KB84 Setup
 const say=(id,t,bad)=>{$(id).textContent=t;$(id).classList.toggle("bad",!!bad)};
 const el=(tag,props,...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
