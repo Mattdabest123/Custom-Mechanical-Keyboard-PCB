@@ -14,49 +14,54 @@ const applyTheme=()=>{document.documentElement.dataset.theme=isDark()?"dark":"li
 applyTheme();
 </script>
 <style>
-:root{color-scheme:light;--bg:#e9ebee;--ink:#1b1f24;--sub:#55606b;--line:#c3c9d0;--panel:#f7f8f9;--accent:#0b6a62;--case:#23272c}
-:root[data-theme=dark]{color-scheme:dark;--bg:#15181b;--ink:#e6e9ec;--sub:#9aa5b0;--line:#363d44;--panel:#1e2226;--accent:#5cc4b8;--case:#0c0e10}
+/* Colors from VIA (github.com/the-via/app): its light and dark palettes, plus its default OLIVIA_DARK key theme. */
+:root{color-scheme:light;--bg:#ebe4e4;--bg2:#fffbfb;--ink:#222;--sub:#414141;--line:#c7c3c3;--panel:#fffbfb;--field:#ebe4e4;--control:#796c6c;--btn:#222;--bad:#a63a47;
+--accent:#e8c4b8;--on-accent:#363434;--case:#1d1b1b;--key:#363434;--legend:#e8c4b8}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1d1b1b;--bg2:#222;--ink:#d9d9d9;--sub:#c7c3c3;--line:#414141;--panel:#222;--field:#1d1b1b;--control:#e8c4b8;--btn:#e8c4b8;--bad:#f5b0b7}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+html{background:var(--bg2)}
+body{margin:0;min-height:100vh;background:linear-gradient(var(--bg),var(--bg2));color:var(--ink);font:15px/1.45 system-ui,sans-serif}
 main{max-width:1180px;margin:auto;padding:20px 16px 40px}
 h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 8px}
 p{margin:4px 0 14px;color:var(--sub);max-width:75ch}
 .scroll{overflow-x:auto}
-#case{background:var(--case);border-radius:10px;padding:12px;min-width:860px}
+#case{background:var(--case);border:1px solid #414141;border-radius:10px;padding:12px;min-width:860px}
 #kb{position:relative;width:100%;aspect-ratio:18.25/6.5}
 .key{position:absolute;padding:0;border:0;background:none;font:inherit;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
-.key span{position:absolute;inset:2px;border-radius:5px;background:#3a4047;color:rgb(255 255 255/var(--glyph,.62));display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1.1;text-align:center;box-shadow:0 0 calc(var(--lit,0)*11px) calc(var(--lit,0)*3px) rgb(255 255 255/calc(var(--lit,0)*.85))}
-.key.down span{background:#0b6a62;color:#fff;transform:translateY(1px)}
-.key.latched span{outline:2px solid #5cc4b8}
+.key span{position:absolute;inset:2px;border-radius:5px;background:var(--key);color:color-mix(in srgb,var(--legend) calc(var(--glyph,.62)*100%),var(--key));display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1.1;text-align:center;box-shadow:0 0 calc(var(--lit,0)*11px) calc(var(--lit,0)*3px) rgb(255 255 255/calc(var(--lit,0)*.85))}
+.key.accent{--key:#e8c4b8;--legend:#363434}
+.key.down{--key:#e8c4b8;--legend:#363434}.key.accent.down{--key:#fffbfb}
+.key.down span{transform:translateY(1px)}
+.key.latched span{outline:2px solid #fffbfb}
 .key:focus-visible span{outline:2px solid #fff}
 #oled{position:absolute;right:0;top:0;width:15.5%;height:15.4%;background:#cfd4cd;border-radius:3px}
 #oled canvas{width:100%;height:100%;display:block;object-fit:contain;image-rendering:pixelated}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:14px;margin-top:14px}
 section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
 label.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:7px 0}
-input[type=range]{width:130px;accent-color:var(--accent)}input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px}
-select,.btn{font:inherit;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
-.btn{cursor:pointer}.btn:hover{border-color:var(--accent)}.btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-#typed{min-height:150px;max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--bg)}
+input[type=range]{width:130px;accent-color:var(--control)}input[type=checkbox]{accent-color:var(--control);width:17px;height:17px}
+select,.btn{font:inherit;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink)}
+.btn{cursor:pointer;background:transparent;border-color:var(--control);color:var(--btn)}.btn:hover:not(:disabled){background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.btn:disabled{opacity:.5;cursor:default}.btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+:focus-visible{outline:2px solid var(--control);outline-offset:2px}
+#typed{min-height:150px;max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--field)}
 #log{height:225px;overflow:auto;margin:0;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap}
 .mono{font:12px/1.6 ui-monospace,Menlo,monospace}
 .bits{display:flex;gap:2px;margin:3px 0 9px}.bits i{flex:1;text-align:center;font:normal 10px/18px ui-monospace,Menlo,monospace;border-radius:2px;background:var(--line);color:var(--ink)}
-.bits i.on{background:var(--accent);color:var(--bg)}
+.bits i.on{background:var(--accent);color:var(--on-accent)}
+:root:not([data-theme=dark]) .bits i.on{box-shadow:inset 0 0 0 1px var(--control)}
 dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0}dt{color:var(--sub)}dd{margin:0;text-align:right}
-.key.macro span::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:#5cc4b8}
+.key.macro span::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
 .setup{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px 32px}
 .setup h2{font-size:17px;grid-column:1/-1;margin:0}.setup h3{font-size:15px;margin:0 0 4px}.setup p{font-size:14px;margin:0 0 10px}
 .setup>div{min-width:0}
-textarea,input[type=text],input[type=password]{font:14px/1.4 ui-monospace,Menlo,monospace;width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+textarea,input[type=text],input[type=password]{font:14px/1.4 ui-monospace,Menlo,monospace;width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink)}
 textarea{resize:vertical;min-height:70px;margin-top:4px}
 .item{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0}
 .item b{flex:none;min-width:48px}#fList b{flex:1}.item code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:13px ui-monospace,Menlo,monospace}
-.item input{flex:1 0 100%;order:1}.msg{min-height:21px;font-size:14px;margin:6px 0 2px}.msg.bad{color:#b3261e}
+.item input{flex:1 0 100%;order:1}.msg{min-height:21px;font-size:14px;margin:6px 0 2px}.msg.bad{color:var(--bad)}
 .touch{display:flex;align-items:center;gap:14px;margin-bottom:8px}
-#sensor{flex:none;width:76px;height:76px;border-radius:50%;border:6px solid #7d8790;background:#23272c;color:#fff;font:13px system-ui,sans-serif;cursor:pointer}
-#sensor.wait{border-color:#3d7fe0}#sensor.ok{border-color:#2ea05a}#sensor.no{border-color:#d0402f}
-[data-theme=dark] .msg.bad{color:#ff9a8f}
+#sensor{flex:none;width:76px;height:76px;border-radius:50%;border:6px solid #707070;background:#363434;color:#e8c4b8;font:13px system-ui,sans-serif;cursor:pointer}
+#sensor.wait{border-color:#e8c4b8}#sensor.ok{border-color:#2ea05a}#sensor.no{border-color:#d15e5e}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 </style>
 </head>
@@ -292,7 +297,7 @@ $("fFn").checked=flash.needFn;$("fFn").onchange=e=>{flash.needFn=e.target.checke
 // ---- build the page
 for(const k of KEYS){
   byName[k.name]=k;const i=info(k.name);if(i[1])byCode[i[1]]=k.name;
-  const w=W[k.name]||1,b=document.createElement("button");b.className="key";b.tabIndex=-1;b.dataset.key=k.name;
+  const w=W[k.name]||1,b=document.createElement("button");b.className=/^(Esc|Enter)$/.test(k.name)?"key accent":"key";b.tabIndex=-1;b.dataset.key=k.name;
   b.setAttribute("aria-label",k.name);b.title=`${k.name}: row ${k.row}, col ${k.col}, LED SW${k.sw} CS${k.cs}`;
   b.style.cssText=`left:${(k.x-w/2)/18.25*100}%;top:${(k.y-.5)/6.5*100}%;width:${w/18.25*100}%;height:${100/6.5}%`;
   const s=document.createElement("span");s.textContent=i[0];b.append(s);k.el=b;$("kb").append(b);
