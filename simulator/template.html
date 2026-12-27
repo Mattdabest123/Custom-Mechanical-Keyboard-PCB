@@ -92,6 +92,11 @@ header{display:flex;justify-content:space-between;align-items:center;gap:16px}
 #oled{position:absolute;right:0;top:0;width:calc(var(--u)*3);height:calc(var(--u)*1.32);display:flex;align-items:center;justify-content:center;background:var(--lcd-frame);border-radius:2px}
 #lcd{display:block;background:var(--lcd-paper)}
 
+/* ---- the little guy who naps above the Up key */
+#guy{position:absolute;left:calc(var(--u)*15.25);top:calc(var(--u)*3);z-index:3;pointer-events:none}
+#poke{position:absolute;left:calc(var(--u)*15.75);top:calc(var(--u)*3.55);width:calc(var(--u)*2);height:calc(var(--u)*.93);z-index:3;padding:0;border:0;background:none;cursor:pointer;border-radius:3px}
+#poke:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+
 /* ---- what came out the other end */
 .out{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:baseline;margin-bottom:40px}
 .out h2{margin:0}
@@ -141,7 +146,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0 0 24px;max-
 <main>
 <header><h1>KB84 simulator</h1><button class="btn" id="theme"></button></header>
 <p class="intro">Click a key, or just type. Click Fn to hold it. Firmware's still in progress.</p>
-<div class="scroll"><div id="case"><div id="plate"><div id="kb"><div id="leds" aria-hidden="true"></div><div id="oled"><canvas id="lcd" role="img"></canvas></div></div></div></div></div>
+<div class="scroll"><div id="case"><div id="plate"><div id="kb"><div id="leds" aria-hidden="true"></div><div id="oled"><canvas id="lcd" role="img"></canvas></div><canvas id="guy" aria-hidden="true"></canvas><button id="poke" aria-label="Poke the little guy"></button></div></div></div></div>
 
 <section class="out">
 <h2>What the computer receives</h2><div id="hid">No keys held</div>
@@ -172,6 +177,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0 0 24px;max-
 <label class="row">Room light <select id="room"><option value="dark">Dark</option><option value="indoor">Indoor</option><option value="day">Daylight</option></select></label>
 <label class="row">Screen plugged in <input type="checkbox" id="scr"></label>
 <label class="row">LED driver answers <input type="checkbox" id="drv"></label>
+<label class="row">Little guy <input type="checkbox" id="guyOn"></label>
 <label class="row">Use my real keyboard <input type="checkbox" id="real" checked></label>
 <p style="font-size:14px">While you're typing, Tab goes to the KB84. Shift+Tab moves around the page.</p>
 <div class="btns"><button class="btn" id="idle">Skip 45 s idle</button><button class="btn" id="sleep">Deep sleep</button><button class="btn" id="power">Restart keyboard</button></div>
@@ -195,7 +201,7 @@ const byName={},byCode={};
 // LED driver register for one LED: the CS7-CS12 half starts at offset 8.
 const pwmReg=k=>(k.sw-1)*0x10+(k.cs<=6?k.cs-1:k.cs+1);
 // ---- saved to "flash": survives Restart, like the settings partition
-const DEF={slot:0,mode:["win","win","win","win","win"],paired:[true,false,false,false,false],level:40,on:true,auto:false,macros:{F3:"Hello from my KB84!"},needFn:true};
+const DEF={slot:0,mode:["win","win","win","win","win"],paired:[true,false,false,false,false],level:40,on:true,auto:false,macros:{F3:"Hello from my KB84!"},needFn:true,guy:true};
 let flash;try{flash={...DEF,...JSON.parse(localStorage.kb84||"{}")}}catch{flash=structuredClone(DEF)}
 const save=()=>{try{localStorage.kb84=JSON.stringify(flash)}catch{}};
 const env={volt:3.92,chg:false,room:"indoor",scr:true,drv:true};
@@ -211,7 +217,7 @@ const modHeld=()=>[...down.values()].some(v=>v&&MOD.test(v));
 const MAX=200;let queue=[];
 function emit(text,why){
   if(!connected()){log("bt","not connected, text not delivered");return false}
-  queue.push(...text);log("macro",`${why}: typing ${text.length} characters`);return true; // never log the text itself
+  queue.push(...text);guyDo("hop","note");log("macro",`${why}: typing ${text.length} characters`);return true; // never log the text itself
 }
 setInterval(()=>{if(!queue.length)return;if(!connected()){queue=[];return}typed+=queue.shift();hit=Math.max(hit,5+queue.length%5);draw()},14);
 function clean(t){ // a USB/Bluetooth keyboard can only send keys on a US layout
@@ -296,7 +302,7 @@ const icon=(n,x,y,v=1,z=1)=>ICON[n].forEach((r,j)=>[...r].forEach((c,i)=>{if(c==
 // Key presses draw ticks on a moving strip. It shows that you typed, never what a macro typed.
 const calm=matchMedia("(prefers-reduced-motion:reduce)");
 const strip=new Array(44).fill(0);let hit=0,lastCap="";
-const strike=n=>{hit=Math.max(hit,4+(byName[n]?.col??0)*7%8);lastCap=n;if(calm.matches){strip.shift();strip.push(hit);hit=0}};
+const strike=n=>{guyHit(n);hit=Math.max(hit,4+(byName[n]?.col??0)*7%8);lastCap=n;if(calm.matches){strip.shift();strip.push(hit);hit=0}};
 setInterval(()=>{if(calm.matches||!(hit||strip.some(Boolean)))return;strip.shift();strip.push(hit);hit=0;lcd()},60);
 function lcd(){
   const c=$("lcd"),holder=$("oled");holder.style.visibility=env.scr?"visible":"hidden";
@@ -359,8 +365,75 @@ function startup(){
   log("boot","KB84 starting, settings loaded");
   log("i2c",env.drv?"LED driver found at 0x50":"LED driver not answering at 0x50, carrying on without backlight");
   log("lcd",env.scr?"screen on":"no screen, carrying on");
-  log("bt",`slot ${flash.slot+1}, ${flash.paired[flash.slot]?"connected":"advertising"}`);draw();
+  log("bt",`slot ${flash.slot+1}, ${flash.paired[flash.slot]?"connected":"advertising"}`);draw();sweep();
 }
+// ---- the little guy: sleeps until you type enough to bother him, then nods off again
+const GW=60,GH=30,INK={G:"#93b57c",D:"#64845a",C:"#8fb0d6",c:"#5878a6",W:"#ece8d8",K:"#17211c",P:"#d98f78"};
+const NAP=[
+"......CCCCC...............","....CCCCCCCCC.............","..cCCCCCCCCCCC............",".c.WWWWWWWWWWW............",
+"WW..GGGGGGGGGG...GGGGG....","WW..GGGGGGGGGGGGGGGGGGGG..","....GG11GG22GGGGGGGGGGGGG.","....PGGGGGGGPGGGGGGGGGGGGG",
+"....GGGGDDGGGGGGGGGGGDGGGD",".....DDDDDDDDDDDDDDDDDDDDD"];
+const SIT=[
+"....CCCCC.......","..CCCCCCCCCc....",".CCCCCCCCCCCc...",".WWWWWWWWWWW.WW.",".GGGGGGGGGGG.WW.",".GGGGGGGGGGG....",
+".GGGGGGGGGGG....",".GGGGGGGGGGG....",".PGGGGGGGGGP....",".GGGGGGGGGGG....","..GGGGGGGGG.....",".GGGGGGGGGGG....",
+".GGGGGGGGGGG....",".GGDGGGGGDGG....",".GGGDDDDDGGG....",".DDD.....DDD...."];
+for(const pose of [NAP,SIT])pose.forEach((row,j)=>pose[j]=j%2?row.replace(/C/g,"c"):row); // nightcap stripes
+const BITS={z:["###","..#",".#.","#..","###"],heart:[".#.#.","#####","#####",".###.","..#.."],note:["..##","..#.","..#.","###.","###."],bang:["##","##","##","..","##"]};
+const guy={energy:0,up:false,act:"",actT:0,look:0,arm:0,tick:0,fx:[]};
+const guyFx=(k,x,y)=>{guy.fx.push({k,x,y,t:0});if(guy.fx.length>4)guy.fx.shift()};
+function guyDo(act,fx){if(!flash.guy)return;if(!guy.up)guy.fx=[];guy.up=true;guy.energy=Math.max(guy.energy,5);guy.act=act;guy.actT=0;if(fx)guyFx(fx,40,8);guyDraw()}
+function guyHit(n){
+  if(!flash.guy)return;
+  const k=byName[n];guy.look=k?Math.sign(k.row-3):0;guy.arm^=1;guy.energy=Math.min(14,guy.energy+1);
+  if(!guy.up&&guy.energy>=4)guyDo("hop","bang");       // fine, he's awake
+  else if(guy.up&&n==="Enter")guyDo("hop");
+  guyDraw();
+}
+function guyDraw(){
+  const c=$("guy"),show=flash.guy;c.style.display=$("poke").style.display=show?"":"none";if(!show)return;
+  const r=devicePixelRatio||1,u=$("kb").clientWidth/18.25,px=Math.max(1,Math.floor(u*r/20));
+  const w=GW*px,h=GH*px;if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  c.style.width=w/r+"px";c.style.height=h/r+"px";c.style.marginTop=u*1.52-h/r+"px";c.style.marginLeft=(u*3-w/r)/2+"px"; // feet stay on the Up key
+  const g=c.getContext("2d");g.clearRect(0,0,w,h);
+  const d=(x,y,col)=>{g.fillStyle=INK[col]||col;g.fillRect(Math.round(x)*px,Math.round(y)*px,px,px)};
+  const still=calm.matches;
+  if(guy.up){
+    const t=guy.actT,hop=still||guy.act!=="hop"?0:[0,2,5,7,7,5,2,0,1,0][t]||0,sx=still||guy.act!=="shake"?0:[-2,2,-2,2,-1,1][t]||0;
+    const busy=guy.energy>8,bob=!still&&busy&&guy.arm?1:0,x0=22+sx,y0=GH-SIT.length-hop+bob;
+    SIT.forEach((row,j)=>{if(bob&&j===SIT.length-2)return;[...row].forEach((ch,i)=>{if(ch!=="."&&!(bob&&j===SIT.length-1))d(x0+i,y0+j,ch)})});
+    if(bob)[...SIT.at(-1)].forEach((ch,i)=>{if(ch!==".")d(x0+i,GH-1,ch)});
+    const blink=guy.tick%34===0&&!hop,ey=y0+6+(guy.look>0?1:0)-(guy.look<0?1:0);
+    for(const ex of [x0+2,x0+8]){if(guy.act==="shake"||blink){d(ex,ey+1,"K");d(ex+1,ey+1,"K")}else for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]])d(ex+a,ey+b,"K")}
+    if(hop)for(const a of[5,6])for(const b of[8,9])d(x0+a,y0+b,"K");else{d(x0+5,y0+9,"K");d(x0+6,y0+9,"K")}
+    // arms: both up in the air, or drumming along while you type
+    const L=hop?-3:busy&&guy.arm?-1:1,R=hop?-3:busy&&!guy.arm?-1:1;
+    for(const i of[0,1]){d(x0-i,y0+11+Math.sign(L)*i+(hop?-1:0),"D");d(x0+12+i,y0+11+Math.sign(R)*i+(hop?-1:0),"D")}
+  }else{
+    const y0=GH-NAP.length,breath=!still&&guy.tick%24<12,peek=guy.energy>0;
+    if(breath)for(let i=17;i<22;i++)d(17+i,y0+3,"G");
+    NAP.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch===".")return;
+      if(ch==="1")ch="K";if(ch==="2"){ch="K";if(peek)d(17+i,y0+j-1,"K")}  // one eye opens if you type a little
+      d(17+i,y0+j,ch)}));
+    if(still&&!peek)stamp("z",13,12,"W");
+  }
+  function stamp(k,x,y,col){BITS[k].forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch==="#")d(x+i,y+j,col)}))}
+  if(!still)for(const f of guy.fx)stamp(f.k,f.x+(f.k==="z"?Math.round(Math.sin(f.t/4)):0),f.y-(f.t>>1),f.k==="heart"||f.k==="bang"?"P":"W");
+}
+setInterval(()=>{
+  if(!flash.guy||document.hidden)return;
+  guy.tick++;
+  if(guy.tick%9===0&&guy.energy>0&&!down.size)guy.energy--;
+  if(guy.act&&++guy.actT>9){guy.act="";guy.actT=0}
+  const out=state!=="active";                           // the keyboard dozes off, so does he
+  if(guy.up&&!guy.act&&(guy.energy<=0||out)){guy.up=false;guy.energy=0}
+  if(!guy.up&&!guy.energy&&guy.tick%16===0)guyFx("z",15,14);
+  guy.fx.forEach(f=>f.t++);guy.fx=guy.fx.filter(f=>f.t<(f.k==="z"?24:12));
+  guyDraw();
+},100);
+$("poke").onclick=e=>{lastKey=Date.now();guyDo("hop",guy.up?"heart":"bang");if(e.detail)$("poke").blur()};
+$("guyOn").checked=flash.guy;$("guyOn").onchange=e=>{flash.guy=e.target.checked;save();guyDraw()};
+// The backlight sweeps across once when the keyboard starts.
+const sweep=()=>{if(calm.matches||!level())return;for(const k of KEYS){const o=getComputedStyle(k.led).opacity;k.led.animate([{opacity:o},{opacity:1,scale:"1.12 1.2"},{opacity:o}],{duration:480,delay:k.x*38,easing:"ease-out"})}};
 // ---- light and dark mode
 const showTheme=()=>{applyTheme();$("theme").textContent=isDark()?"Light mode":"Dark mode";if(KEYS[0].el)lcd()};
 $("theme").onclick=()=>{theme=isDark()?"light":"dark";try{localStorage.kb84theme=theme}catch{}showTheme()};
@@ -388,7 +461,7 @@ $("mSave").onclick=()=>{const n=picked;
 // Fingerprints stay in memory only: nothing here is written to browser storage.
 const prints=new Map();let enroll=null,misses=0,lockUntil=0,ringTimer=0;
 ["Right thumb","Right index","Left thumb","Left index","Someone else"].forEach(f=>$("fFinger").append(el("option",{value:f,textContent:f})));
-function ring(c){clearTimeout(ringTimer);$("sensor").className=c;if(c==="ok"||c==="no")ringTimer=setTimeout(()=>$("sensor").className=enroll?"wait":"",900)}
+function ring(c){if(c==="ok")guyDo("hop","heart");if(c==="no")guyDo("shake");clearTimeout(ringTimer);$("sensor").className=c;if(c==="ok"||c==="no")ringTimer=setTimeout(()=>$("sensor").className=enroll?"wait":"",900)}
 function listPrints(){
   $("fList").replaceChildren(...[...prints].map(([f,text])=>{
     const box=el("input",{type:"password",value:text,maxLength:MAX,autocomplete:"off",placeholder:"Text to type",ariaLabel:"Text for "+f});
@@ -502,7 +575,7 @@ $("power").onclick=()=>{unlatch();$("log").textContent="";startup()};
 listMacros();canAdd();
 setInterval(()=>{if(state==="active"&&!down.size&&Date.now()-lastKey>=45000)goIdle()},500);
 setInterval(()=>{if(state!=="active"||!flash.auto||!flash.on)return;const t=target(),v=Math.abs(t-lux)<1?t:lux+(t-lux)*.5;if(v!==lux){lux=v;log("als",`room is ${env.room==="day"?"daylight":env.room}, backlight moving to ${Math.round(v)}%`);draw()}},5000);
-new ResizeObserver(lcd).observe($("oled"));
+new ResizeObserver(()=>{lcd();guyDraw()}).observe($("oled"));
 startup();
 </script>
 </body>
