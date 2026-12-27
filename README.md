@@ -1,14 +1,106 @@
-# Custom Mechanical Keyboard PCB (KB84)
+# Keyboard simulator for every VIA keyboard, plus the KB84 PCB
+
+**This repo isn't just about one keyboard.** It has a keyboard simulator that runs in your browser and works with **every custom keyboard [VIA](https://usevia.app) supports: 2,064 of them** as of December 2026. Plug yours in, or look it up by name, and the keyboard on screen changes to match it.
+
+It's also the home of the **KB84**, an open 84-key wireless keyboard PCB, which the simulator shows by default.
+
+**[Download the simulator (ZIP)](https://github.com/Mattdabest123/Custom-Mechanical-Keyboard-PCB/archive/refs/heads/KB84-Software.zip)** and open `simulator/index.html`. There's nothing to install. [Step-by-step instructions](#download-and-open-it)
+
+![The simulator showing a Keychron Q10, a split-layout keyboard with a knob](images/software-any-keyboard.png)
+
+| I want to... | Go to |
+|---|---|
+| See my own keyboard in the simulator | [Use your own keyboard](#use-your-own-keyboard) |
+| Know what the software does | [Software features](#software-features) |
+| Look at the keyboard PCB | [The KB84 keyboard](#the-kb84-keyboard) |
+
+## Use your own keyboard
+
+**Plug it in (Chrome or Edge on a computer)**
+
+1. Open the simulator and click **Keyboard: KB84** near the top.
+2. Click **Find my keyboard** and choose yours from the browser's list.
+3. The keyboard on screen changes to your layout, with labels read from your keyboard's own settings.
+
+After you've allowed it once, the simulator switches to that keyboard whenever you plug it in with the page open.
+
+**Look it up by name (any modern browser)**
+
+1. Click **Keyboard: KB84**, then type part of the name, such as `keychron v1`.
+2. Pick it from the list. If your keyboard comes in different versions, such as ANSI or ISO Enter, choose yours below the list.
+
+**Good to know**
+
+- It works with keyboards in VIA's public collection. Ordinary office keyboards and laptop keyboards aren't in it.
+- VIA's layouts don't include what's printed on the keys. When you look a keyboard up by name, the labels are a guess. If the shape is too unusual to guess, the keys stay blank until you plug it in.
+- The simulator only **reads** from your keyboard. Macros and light effects happen on screen and don't change the real thing. To change your keyboard, use [VIA](https://usevia.app).
+- Finding a plugged-in keyboard has been tested with a simulated device, but not yet with a real one. If yours doesn't work, please [open an issue](https://github.com/Mattdabest123/Custom-Mechanical-Keyboard-PCB/issues).
+- Picking a new keyboard needs internet, because its layout loads from VIA's site. The last one you used is remembered.
+
+## Software features
+
+**For every keyboard**
+
+| Feature | What it does |
+|---|---|
+| **Your layout on screen** | Draws the real shape of your keyboard, including split and angled layouts, ISO Enter, number pads and knobs |
+| **Live typing** | Click keys or type on your own keyboard. The keys move, and a box shows what the computer would receive |
+| **Fn layers** | With your keyboard plugged in, holding its Fn key on screen uses its real Fn layer |
+| **Macros** | Give keys such as F1 to F12 or Home some text to type. Each keyboard keeps its own |
+| **Light effects** | Solid, Wave, Breathe, Ripple and Twinkle, worked out separately for every key |
+| **Tutorial** | A small character who naps on the keyboard wakes up and walks you through it. The page goes dark except for the part he's explaining |
+| **Light and dark mode** | Follows your computer's setting until you choose |
+| **Accessibility** | Works without a mouse, on small screens, and with reduced motion turned on |
+
+![The tutorial, with everything dark except the Fn key and the small screen](images/software-tutorial.png)
+
+**Only for the KB84**
+
+| Feature | What it does |
+|---|---|
+| **Fingerprint sensor** | Give each finger its own text, then touch the simulated sensor to type it |
+| **Built-in screen** | Shows the Bluetooth slot, Mac or Windows mode, battery, Caps Lock and Fn shortcuts |
+| **Bluetooth and Mac/Windows** | Switch between five slots, each with its own Mac or Windows mode |
+| **What-if controls** | Change the battery level or room light, or unplug parts, and see how the keyboard would react |
+| **Inside the hardware** | Shows the key matrix, LED registers and a firmware log while you type |
+
+> The simulator is a demo. The KB84's own firmware isn't written yet. **Don't enter real passwords.**
+
+### Download and open it
+
+1. **[Download the software (ZIP)](https://github.com/Mattdabest123/Custom-Mechanical-Keyboard-PCB/archive/refs/heads/KB84-Software.zip)**.
+2. Unzip the file. On a Mac, double-click it. On Windows, right-click it and choose **Extract All**.
+3. Open the unzipped folder, then the `simulator` folder.
+4. Double-click `index.html`. To use a plugged-in keyboard, open it in Chrome or Edge.
+5. New here? Click **Tutorial** in the top-right corner.
+
+The software is in the [`simulator`](simulator) folder. The ZIP comes from the [`KB84-Software`](https://github.com/Mattdabest123/Custom-Mechanical-Keyboard-PCB/tree/KB84-Software) branch, which leaves out the PCB files, so it's a smaller download.
+
+### Try a macro
+
+1. Click **F3** on the KB84. Its example text appears under **What the computer receives**.
+2. Clicking the key also opens its settings under **Macros**. Change the text and click **Save to keyboard**.
+3. Click **F3** again to see your own text.
+
+### Try the fingerprint sensor
+
+1. Choose a finger, click **Add this finger**, then click **Touch** twice.
+2. Enter some text for that finger and click **Save**.
+3. Click **Fn** on the on-screen keyboard to hold it down, then click **Touch**.
+
+### Credits
+
+Keyboard names and layouts come from [VIA's open-source keyboard collection](https://github.com/the-via/keyboards) (GPL-3.0). This repo keeps only the names and IDs. Layouts load from VIA's site when you pick a keyboard. This project isn't made or endorsed by VIA or any keyboard brand.
+
+## The KB84 keyboard
 
 KB84 is a custom **84-key wireless TKL mechanical keyboard**, designed in KiCad. The nRF52840 wireless module is soldered straight onto the board, so there is no separate dev board inside.
 
 ![Top of the KB84 main board](images/main-board-top.png)
 
 > **Status: work in progress.** The main board is designed and routed, but it hasn't been manufactured or tested yet. The firmware isn't written yet. Please don't order this board until it has been proven to work.
->
-> You can already [try a simulator of the keyboard in your browser](#software-try-the-keyboard-in-your-browser).
 
-## Features
+### Hardware features
 
 **On the main board**
 
@@ -31,7 +123,7 @@ KB84 is a custom **84-key wireless TKL mechanical keyboard**, designed in KiCad.
 - Alt works as Command on a Mac
 - Web app for controlling the backlight
 
-## How it works
+### How it works
 
 ```mermaid
 flowchart LR
@@ -49,7 +141,7 @@ flowchart LR
 
 The module doesn't have enough free pins for a full key matrix. Three shift registers drive the 17 columns, so the keys need only 6 row inputs and 3 control lines.
 
-## Main parts
+### Main parts
 
 | Job | Part |
 |---|---|
@@ -65,47 +157,11 @@ The board is 353 × 129 mm with 4 layers: signals, ground, 3.3 V, signals. All t
 
 ![Bottom of the KB84 main board](images/main-board-bottom.png)
 
-## Software: try the keyboard in your browser
-
-The KB84 simulator is a web page that shows how the finished keyboard is planned to work. You don't need the keyboard, and there's nothing to install.
-
-You can:
-
-- type on an on-screen KB84, using your mouse or your own keyboard
-- **set key macros:** choose a key such as F3 and the text it should type
-- **try the fingerprint sensor:** give each finger its own text, then touch the simulated sensor
-- switch between Mac and Windows mode, Bluetooth slots and backlight levels
-- see what happens when the battery is low or a part is missing
-
-> The simulator is a demo. It can't connect to a real keyboard, and the firmware for macros and the fingerprint sensor isn't written yet. **Don't enter real passwords.**
-
-### Download and open it
-
-The software is in this repo, in the [`simulator`](simulator) folder. The [`KB84-Software`](https://github.com/Mattdabest123/Custom-Mechanical-Keyboard-PCB/tree/KB84-Software) branch has the software without the PCB files, so it's the smaller download.
-
-1. **[Download the software (ZIP)](https://github.com/Mattdabest123/Custom-Mechanical-Keyboard-PCB/archive/refs/heads/KB84-Software.zip)**.
-2. Unzip the file. On a Mac, double-click it. On Windows, right-click it and choose **Extract All**.
-3. Open the unzipped folder, then the `simulator` folder.
-4. Double-click `index.html`. The simulator opens in your web browser.
-
-To download it from the GitHub page instead, click the **main** button above the file list, choose **KB84-Software**, then click **Code** and **Download ZIP**.
-
-### Try a macro
-
-1. Click **F3** on the on-screen keyboard. Its example text appears under **What the computer receives**.
-2. Clicking the key also opens its settings under **Macros**. Change the text and click **Save to keyboard**.
-3. Click **F3** again to see your own text.
-
-### Try the fingerprint sensor
-
-1. Choose a finger, click **Add this finger**, then click **Touch** twice.
-2. Enter some text for that finger and click **Save**.
-3. Click **Fn** on the on-screen keyboard to hold it down, then click **Touch**.
-
 ## What's in this repo
 
 | Path | Contents |
 |---|---|
+| [`simulator/`](simulator) | The keyboard simulator. Open `index.html` in a browser |
 | [`KB84_Main/`](KB84_Main) | KiCad project: schematic, board, symbols and footprints |
 | [`KB84_Main/fab/schematic.pdf`](KB84_Main/fab/schematic.pdf) | Schematic you can read without KiCad |
 | [`KB84_Main/fab/`](KB84_Main/fab) | Gerbers, parts lists (BOM) and placement files (CPL) |
@@ -115,7 +171,7 @@ The `_first_test` parts list and placement file leave out most of the add-on par
 
 To open the design, use KiCad 7 or newer and open `KB84_Main/KB84_Main.kicad_pro`.
 
-## Progress
+## KB84 progress
 
 - [x] Main board schematic
 - [x] Main board layout and routing
