@@ -1,0 +1,3 @@
+# Boards the GitHub Actions workflow builds.
+include:
+  - board: nice60//zmk # toolchain check only, not the KB84

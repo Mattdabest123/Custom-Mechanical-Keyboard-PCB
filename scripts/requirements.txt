@@ -1,0 +1,4 @@
+# ZMK warns that some Zephyr modules do not work with CMake 4.
+cmake>=3.31,<4
+ninja
+west

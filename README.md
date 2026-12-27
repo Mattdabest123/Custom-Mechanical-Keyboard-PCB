@@ -81,7 +81,7 @@ You can:
 
 ### Download and open it
 
-The software is on a separate branch called [`KB84-Software`](https://github.com/Mattdabest123/Custom-Mechanical-Keyboard-PCB/tree/KB84-Software).
+The software is in this repo, in the [`simulator`](simulator) folder. The [`KB84-Software`](https://github.com/Mattdabest123/Custom-Mechanical-Keyboard-PCB/tree/KB84-Software) branch has the software without the PCB files, so it's the smaller download.
 
 1. **[Download the software (ZIP)](https://github.com/Mattdabest123/Custom-Mechanical-Keyboard-PCB/archive/refs/heads/KB84-Software.zip)**.
 2. Unzip the file. On a Mac, double-click it. On Windows, right-click it and choose **Extract All**.

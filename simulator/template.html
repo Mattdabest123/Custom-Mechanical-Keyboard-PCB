@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KB84 simulator</title>
+<script>
+// Runs before the page draws, so it never flashes the wrong colors.
+// Follows the computer's setting until the button is used.
+const systemDark=matchMedia("(prefers-color-scheme:dark)");
+let theme=null;try{theme=localStorage.kb84theme}catch{}
+const isDark=()=>theme==="dark"||(theme!=="light"&&systemDark.matches);
+const applyTheme=()=>{document.documentElement.dataset.theme=isDark()?"dark":"light"};
+applyTheme();
+</script>
+<style>
+/* Colors from VIA (github.com/the-via/app): its light and dark palettes, plus its default OLIVIA_DARK key theme. */
+:root{color-scheme:light;--bg:#ebe4e4;--bg2:#fffbfb;--ink:#222;--sub:#414141;--line:#c7c3c3;--panel:#fffbfb;--field:#ebe4e4;--control:#796c6c;--btn:#222;--bad:#a63a47;
+--accent:#e8c4b8;--on-accent:#363434;--case:#1d1b1b;--key:#363434;--legend:#e8c4b8}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1d1b1b;--bg2:#222;--ink:#d9d9d9;--sub:#c7c3c3;--line:#414141;--panel:#222;--field:#1d1b1b;--control:#e8c4b8;--btn:#e8c4b8;--bad:#f5b0b7}
+*{box-sizing:border-box}
+html{background:var(--bg2)}
+body{margin:0;min-height:100vh;background:linear-gradient(var(--bg),var(--bg2));color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 8px}
+p{margin:4px 0 14px;color:var(--sub);max-width:75ch}
+.scroll{overflow-x:auto}
+#case{background:var(--case);border:1px solid #414141;border-radius:10px;padding:12px;min-width:860px}
+#kb{position:relative;width:100%;aspect-ratio:18.25/6.5}
+.key{position:absolute;padding:0;border:0;background:none;font:inherit;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.key span{position:absolute;inset:2px;border-radius:5px;background:var(--key);color:color-mix(in srgb,var(--legend) calc(var(--glyph,.62)*100%),var(--key));display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1.1;text-align:center;box-shadow:0 0 calc(var(--lit,0)*11px) calc(var(--lit,0)*3px) rgb(255 255 255/calc(var(--lit,0)*.85))}
+.key.accent{--key:#e8c4b8;--legend:#363434}
+.key.down{--key:#e8c4b8;--legend:#363434}.key.accent.down{--key:#fffbfb}
+.key.down span{transform:translateY(1px)}
+.key.latched span{outline:2px solid #fffbfb}
+.key:focus-visible span{outline:2px solid #fff}
+#oled{position:absolute;right:0;top:0;width:15.5%;height:15.4%;background:#cfd4cd;border-radius:3px}
+#oled canvas{width:100%;height:100%;display:block;object-fit:contain;image-rendering:pixelated}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:14px;margin-top:14px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
+label.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:7px 0}
+input[type=range]{width:130px;accent-color:var(--control)}input[type=checkbox]{accent-color:var(--control);width:17px;height:17px}
+select,.btn{font:inherit;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink)}
+.btn{cursor:pointer;background:transparent;border-color:var(--control);color:var(--btn)}.btn:hover:not(:disabled){background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.btn:disabled{opacity:.5;cursor:default}.btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+:focus-visible{outline:2px solid var(--control);outline-offset:2px}
+#typed{min-height:150px;max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--field)}
+#log{height:225px;overflow:auto;margin:0;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+.mono{font:12px/1.6 ui-monospace,Menlo,monospace}
+.bits{display:flex;gap:2px;margin:3px 0 9px}.bits i{flex:1;text-align:center;font:normal 10px/18px ui-monospace,Menlo,monospace;border-radius:2px;background:var(--line);color:var(--ink)}
+.bits i.on{background:var(--accent);color:var(--on-accent)}
+:root:not([data-theme=dark]) .bits i.on{box-shadow:inset 0 0 0 1px var(--control)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0}dt{color:var(--sub)}dd{margin:0;text-align:right}
+.key.macro span::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.setup{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px 32px}
+.setup h2{font-size:17px;grid-column:1/-1;margin:0}.setup h3{font-size:15px;margin:0 0 4px}.setup p{font-size:14px;margin:0 0 10px}
+.setup>div{min-width:0}
+textarea,input[type=text],input[type=password]{font:14px/1.4 ui-monospace,Menlo,monospace;width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink)}
+textarea{resize:vertical;min-height:70px;margin-top:4px}
+.item{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0}
+.item b{flex:none;min-width:48px}#fList b{flex:1}.item code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:13px ui-monospace,Menlo,monospace}
+.item input{flex:1 0 100%;order:1}.msg{min-height:21px;font-size:14px;margin:6px 0 2px}.msg.bad{color:var(--bad)}
+.touch{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+#sensor{flex:none;width:76px;height:76px;border-radius:50%;border:6px solid #707070;background:#363434;color:#e8c4b8;font:13px system-ui,sans-serif;cursor:pointer}
+#sensor.wait{border-color:#e8c4b8}#sensor.ok{border-color:#2ea05a}#sensor.no{border-color:#d15e5e}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>KB84 simulator</h1><button class="btn" id="theme"></button></header>
+<p>Click keys or type on your own keyboard. Click either Fn key to hold it down, then press a second key. This imitates the planned behavior; it does not run the real firmware.</p>
+<div class="scroll"><div id="case"><div id="kb"><div id="oled"><canvas id="lcd" width="160" height="68" aria-label="Keyboard screen"></canvas></div></div></div></div>
+<div class="grid">
+<section class="setup"><h2>KB84 Setup</h2>
+<div><h3>Key macros</h3>
+<p>Press the key by itself and the keyboard types your text. Hold Fn, Shift, Ctrl or Alt with it to get the normal key.</p>
+<label class="row">Key <select id="mKey"></select></label>
+<label>Text to type<textarea id="mText" maxlength="200" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
+<div class="btns" style="margin:6px 0 0"><button class="btn" id="mSave">Save to keyboard</button></div>
+<div class="msg" id="mMsg" role="status"></div><div id="mList"></div></div>
+<div><h3>Fingerprint</h3>
+<p>A recognized finger types its own text. This is a demo, so don't enter a real password.</p>
+<div class="touch"><button id="sensor">Touch</button><div style="flex:1;min-width:0"><label class="row" style="margin:0">Finger <select id="fFinger"></select></label><div class="btns" style="margin-top:7px"><button class="btn" id="fAdd">Add this finger</button></div></div></div>
+<label class="row">Only type while Fn is held <input type="checkbox" id="fFn"></label>
+<div class="msg" id="fMsg" role="status"></div><div id="fList"></div></div>
+<div><h3>What the computer receives</h3>
+<div id="typed" aria-live="polite"></div>
+<div class="mono" id="hid" style="margin-top:8px">No keys held</div>
+<div class="btns"><button class="btn" id="clear">Clear text</button><button class="btn" id="pair">Pair a computer to this slot</button></div>
+</div>
+</section>
+<section><h2>Change the conditions</h2>
+<label class="row">Battery <span><output id="voltO"></output> <input type="range" id="volt" min="3.3" max="4.1" step="0.01"></span></label>
+<label class="row">Charging <input type="checkbox" id="chg"></label>
+<label class="row">Room light <select id="room"><option value="dark">Dark</option><option value="indoor">Indoor</option><option value="day">Daylight</option></select></label>
+<label class="row">Screen plugged in <input type="checkbox" id="scr"></label>
+<label class="row">LED driver answers <input type="checkbox" id="drv"></label>
+<label class="row">Use my real keyboard <input type="checkbox" id="real" checked></label>
+<div class="btns"><button class="btn" id="idle">Skip 45 s idle</button><button class="btn" id="sleep">Deep sleep</button><button class="btn" id="power">Restart keyboard</button></div>
+</section>
+<section><h2>Inside the hardware</h2>
+<div class="mono">74HC595 outputs, COL0 to COL16</div><div class="bits" id="cols"></div>
+<div class="mono">Row inputs, ROW0 to ROW5</div><div class="bits" id="rows"></div>
+<dl class="mono" id="chip"></dl>
+</section>
+<section style="grid-column:1/-1"><h2>Firmware log</h2><pre id="log" tabindex="0"></pre></section>
+</div>
+</main>
+<script>
+"use strict";
+const KEYS=/*KEYS*/[];
+const $=id=>document.getElementById(id);
+// ---- names: CSV key -> [label, browser key code, typed, shifted]
+const T={Esc:["Esc","Escape"],Grave:["`","Backquote","`","~"],Minus:["-","Minus","-","_"],Equal:["=","Equal","=","+"],Backspace:["Backspace","Backspace"],Insert:["Ins","Insert"],Home:["Home","Home"],PgUp:["PgUp","PageUp"],Tab:["Tab","Tab","\t","\t"],LBracket:["[","BracketLeft","[","{"],RBracket:["]","BracketRight","]","}"],Backslash:["\\","Backslash","\\","|"],Delete:["Del","Delete"],End:["End","End"],PgDn:["PgDn","PageDown"],Caps:["Caps","CapsLock"],Semicolon:[";","Semicolon",";",":"],Quote:["'","Quote","'",'"'],Enter:["Enter","Enter","\n","\n"],LShift:["Shift","ShiftLeft"],RShift:["Shift","ShiftRight"],Comma:[",","Comma",",","<"],Period:[".","Period",".",">"],Slash:["/","Slash","/","?"],Up:["↑","ArrowUp"],Down:["↓","ArrowDown"],Left:["←","ArrowLeft"],Right:["→","ArrowRight"],LCtrl:["Ctrl","ControlLeft"],RCtrl:["Ctrl","ControlRight"],LFn:["Fn",""],RFn:["Fn",""],LAlt_Cmd:["Alt / Cmd","AltLeft"],RAlt_Opt:["Alt / Opt","AltRight"],Menu:["Menu","ContextMenu"],Space:["","Space"," "," "]};
+const W={Backspace:2,Tab:1.5,Backslash:1.5,Caps:1.75,Enter:2.25,LShift:2.25,RShift:2.75,Space:6.25,LCtrl:1.25,LFn:1.25,LAlt_Cmd:1.25,RAlt_Opt:1.25,RFn:1.25,Menu:1.25,RCtrl:1.25};
+const info=n=>T[n]||(/^[A-Z]$/.test(n)?[n,"Key"+n,n.toLowerCase(),n]:/^\d$/.test(n)?[n,"Digit"+n,n,")!@#$%^&*("[+n]]:[n,n]);
+const byName={},byCode={};
+// LED driver register for one LED: the CS7-CS12 half starts at offset 8.
+const pwmReg=k=>(k.sw-1)*0x10+(k.cs<=6?k.cs-1:k.cs+1);
+// ---- saved to "flash": survives Restart, like the settings partition
+const DEF={slot:0,mode:["win","win","win","win","win"],paired:[true,false,false,false,false],level:40,on:true,auto:false,macros:{F3:"Hello from my KB84!"},needFn:true};
+let flash;try{flash={...DEF,...JSON.parse(localStorage.kb84||"{}")}}catch{flash=structuredClone(DEF)}
+const save=()=>{try{localStorage.kb84=JSON.stringify(flash)}catch{}};
+const env={volt:3.92,chg:false,room:"indoor",scr:true,drv:true};
+const down=new Map();   // key name -> what was sent when it was pressed
+let state="active",caps=false,lastKey=Date.now(),boot=Date.now(),lux=15,clearTimer=0,typed="";
+function log(tag,msg){const t=((Date.now()-boot)/1000).toFixed(2).padStart(8);const l=$("log");l.textContent=(l.textContent+`[${t}] ${tag.padEnd(5)} ${msg}\n`).split("\n").slice(-300).join("\n");l.scrollTop=l.scrollHeight}
+const mode=()=>flash.mode[flash.slot],connected=()=>state!=="sleep"&&flash.paired[flash.slot];
+const pct=()=>Math.round(Math.max(0,Math.min(1,(env.volt-3.3)/.8))*100);
+const fn=()=>down.has("LFn")||down.has("RFn");
+const modHeld=()=>[...down.values()].some(v=>v&&MOD.test(v));
+// ---- text typed by a macro or a fingerprint, one character at a time
+const MAX=200;let queue=[];
+function emit(text,why){
+  if(!connected()){log("bt","not connected, text not delivered");return false}
+  queue.push(...text);log("macro",`${why}: typing ${text.length} characters`);return true; // never log the text itself
+}
+setInterval(()=>{if(!queue.length)return;if(!connected()){queue=[];return}typed+=queue.shift();draw()},14);
+function clean(t){ // a USB/Bluetooth keyboard can only send keys on a US layout
+  t=t.replace(/\r\n?/g,"\n").replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\u2014/g,"--").replace(/\u2013/g,"-").replace(/\u2026/g,"...").replace(/\u00a0/g," ");
+  const bad=[...t].find(c=>!/[\x20-\x7e\n\t]/.test(c));
+  if(bad)throw Error(`"${bad}" isn't on a US keyboard, so it can't be typed. Remove it and save again.`);
+  if(!t)throw Error("Enter some text first.");
+  if(t.length>MAX)throw Error(`Use ${MAX} characters or fewer.`);
+  return t;
+}
+const target=()=>({dark:40,indoor:15,day:0})[env.room];
+function level(){ // backlight actually shown, 0-100
+  if(state!=="active"||!flash.on||!env.drv)return 0;
+  let v=flash.auto?lux:flash.level;
+  return Math.round(pct()<20?v/2:v);
+}
+function sent(n){ // key -> what the computer sees, for this slot's mode
+  const mac=mode()==="mac";
+  if(n==="LAlt_Cmd")return fn()?(mac?"Left Option":"Left Win"):(mac?"Left Command":"Left Alt");
+  if(n==="RAlt_Opt")return mac?"Right Option":"Right Alt";
+  return({LShift:"Left Shift",RShift:"Right Shift",LCtrl:"Left Ctrl",RCtrl:"Right Ctrl",Space:"Space",Caps:"Caps Lock"})[n]||info(n)[0];
+}
+const MOD=/^(Left|Right) (Shift|Ctrl|Alt|Win|Option|Command)$/;
+function fnAction(n){
+  const s=flash.slot;
+  if(/^[1-5]$/.test(n)){flash.slot=+n-1;log("bt",`slot ${n} selected, ${flash.paired[flash.slot]?"connected":"advertising, waiting to pair"}, ${mode()==="mac"?"Mac":"Windows"} mode`)}
+  else if(n==="Backspace"){log("bt",`hold 2 s to clear slot ${s+1}`);clearTimer=setTimeout(()=>{flash.paired[s]=false;log("bt",`slot ${s+1} cleared, advertising again`);save();draw()},2000)}
+  else if(n==="M"||n==="W"){flash.mode[s]=n==="M"?"mac":"win";log("mode",`${n==="M"?"Mac":"Windows"} mode saved for slot ${s+1}`)}
+  else if(n==="Up"||n==="Down"){flash.auto=false;flash.on=true;flash.level=Math.max(0,Math.min(100,flash.level+(n==="Up"?10:-10)));log("led",`brightness ${flash.level}%, auto off`)}
+  else if(n==="Space"){flash.on=!flash.on;log("led",`backlight ${flash.on?"on":"off"}`)}
+  else if(n==="L"){flash.auto=!flash.auto;lux=flash.level;log("led",`auto-brightness ${flash.auto?"on":"off"}`)}
+  else return false;
+  save();return true;
+}
+function press(n){
+  if(down.has(n))return;
+  const k=byName[n];lastKey=Date.now();
+  if(state==="sleep"){boot=Date.now();state="active";caps=false;log("pwr","woken by a key; the chip restarts and reloads its settings")}
+  else if(state==="idle"){state="active";log("led","key pressed, backlight back on")}
+  log("kscan",`${n} row ${k.row} col ${k.col} pressed`);
+  if(n==="LFn"||n==="RFn"){down.set(n,null);draw();return}
+  if(fn()&&fnAction(n)){down.set(n,null);draw();return}
+  if(!fn()&&!modHeld()&&Object.hasOwn(flash.macros,n)){down.set(n,null);emit(flash.macros[n],n);draw();return}
+  const out=(fn()&&{Insert:"Print Screen",Home:"Scroll Lock",PgUp:"Pause"}[n])||sent(n);
+  down.set(n,out);
+  if(n==="Caps")caps=!caps;
+  if(connected())type(n,out);else log("bt","not connected, key not delivered");
+  draw();
+}
+function type(n,out){
+  const held=[...down.values()].filter(v=>v&&MOD.test(v));
+  if(held.some(m=>!/Shift/.test(m)))return;            // a shortcut, not text
+  if(out!==sent(n))return;
+  if(n==="Backspace"){typed=[...typed].slice(0,-1).join("");return}
+  const i=info(n);if(!i[2])return;
+  const sh=held.length>0;typed+=/^[A-Z]$/.test(n)?i[sh!==caps?3:2]:i[sh?3:2];
+}
+function release(n){
+  if(!down.has(n))return;
+  const k=byName[n];down.delete(n);lastKey=Date.now();
+  if(n==="Backspace")clearTimeout(clearTimer);
+  log("kscan",`${n} row ${k.row} col ${k.col} released`);draw();
+}
+const releaseAll=()=>[...down.keys()].forEach(release);
+// ---- drawing
+function lcd(){
+  const c=$("lcd"),g=c.getContext("2d");$("oled").style.visibility=env.scr?"visible":"hidden";
+  g.fillStyle="#cfd4cd";g.fillRect(0,0,160,68);if(state==="sleep")return;
+  g.fillStyle="#14171a";g.textBaseline="top";g.font="bold 15px system-ui,sans-serif";
+  g.fillText("BT "+(flash.slot+1)+(connected()?"":" ..."),6,6);
+  g.textAlign="right";g.fillText(pct()+"%",128,6);g.textAlign="left";
+  g.strokeStyle="#14171a";g.strokeRect(132.5,8.5,20,10);g.fillRect(153,11,2,5);g.fillRect(134,10,17*pct()/100,7);
+  g.font="bold 20px system-ui,sans-serif";g.fillText(mode()==="mac"?"Mac":"Windows",6,26);
+  g.font="bold 12px system-ui,sans-serif";
+  if(caps){g.fillRect(4,50,78,15);g.fillStyle="#cfd4cd";g.fillText("CAPS LOCK",8,52);g.fillStyle="#14171a"}
+  if(env.chg){g.textAlign="right";g.fillText("Charging",155,52);g.textAlign="left"}
+}
+function draw(){
+  const lv=level();
+  // Eased so low percentages are still visible on a monitor.
+  $("kb").style.setProperty("--lit",lv?Math.sqrt(lv/100).toFixed(2):0);
+  $("kb").style.setProperty("--glyph",lv?1:.62);
+  for(const k of KEYS){k.el.classList.toggle("down",down.has(k.name));k.el.classList.toggle("latched",k.latch===true);k.el.classList.toggle("macro",Object.hasOwn(flash.macros,k.name))}
+  const held=[...down.keys()].map(n=>byName[n]);
+  [...$("cols").children].forEach((e,i)=>e.classList.toggle("on",held.length?held.some(k=>k.col===i):true));
+  [...$("rows").children].forEach((e,i)=>e.classList.toggle("on",held.some(k=>k.row===i)));
+  const last=held.at(-1),pwm=Math.round(lv*2.55),hex=v=>"0x"+v.toString(16).toUpperCase().padStart(2,"0");
+  const rows=[["Power state",{active:"awake",idle:"idle, backlight off",sleep:"deep sleep, columns held high"}[state]],["Battery",`${env.volt.toFixed(2)} V, ${pct()}%${env.chg?", charging":""}`],["Backlight",env.drv?`${lv}%${flash.auto?", auto":""}${pct()<20&&lv?", low battery":""}`:"driver missing"],["Last key held",last?`${last.name}: LED SW${last.sw} CS${last.cs}`:"none"],["Its PWM register",last?`${hex(pwmReg(last))} = ${hex(pwm)}`:"none"]];
+  $("chip").innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("");
+  const o=[...down.values()].filter(Boolean);
+  $("hid").textContent=!connected()?(state==="sleep"?"Asleep":"Not connected"):queue.length?"Typing saved text":o.length?"Held: "+o.join(" + "):"No keys held";
+  $("typed").textContent=typed;$("typed").scrollTop=1e6;
+  $("voltO").textContent=env.volt.toFixed(2)+" V";$("pair").disabled=flash.paired[flash.slot]||state==="sleep";
+  lcd();
+}
+function startup(){
+  queue=[];enroll=null;misses=0;lockUntil=0;ring("");say("fMsg","");
+  boot=Date.now();lastKey=boot;state="active";caps=false;lux=flash.auto?target():flash.level;
+  log("boot","KB84 starting, settings loaded");
+  log("i2c",env.drv?"LED driver found at 0x50":"LED driver not answering at 0x50, carrying on without backlight");
+  log("lcd",env.scr?"screen on":"no screen, carrying on");
+  log("bt",`slot ${flash.slot+1}, ${flash.paired[flash.slot]?"connected":"advertising"}`);draw();
+}
+// ---- light and dark mode
+const showTheme=()=>{applyTheme();$("theme").textContent=isDark()?"Light mode":"Dark mode"};
+$("theme").onclick=()=>{theme=isDark()?"light":"dark";try{localStorage.kb84theme=theme}catch{}showTheme()};
+systemDark.addEventListener("change",showTheme);showTheme();
+// ---- KB84 Setup
+const say=(id,t,bad)=>{$(id).textContent=t;$(id).classList.toggle("bad",!!bad)};
+const el=(tag,props,...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+["F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12","Insert","Delete","Home","End","PgUp","PgDn","Menu"].forEach(n=>$("mKey").append(el("option",{value:n,textContent:n})));
+function listMacros(){
+  $("mList").replaceChildren(...[...$("mKey").options].map(o=>o.value).filter(n=>Object.hasOwn(flash.macros,n)).map(n=>el("div",{className:"item"},el("b",{textContent:n}),el("code",{textContent:flash.macros[n].replace(/\n/g,"\u21b5").replace(/\t/g,"\u21e5")}),
+    el("button",{className:"btn",textContent:"Edit",ariaLabel:"Edit "+n,onclick(){$("mKey").value=n;showMacro();$("mText").focus()}}),
+    el("button",{className:"btn",textContent:"Delete",ariaLabel:"Delete "+n+" macro",onclick(){delete flash.macros[n];save();showMacro();say("mMsg",n+" is a normal key again.");log("cfg",n+" macro deleted");listMacros();draw()}}))));
+}
+function showMacro(){const n=$("mKey").value;$("mText").value=Object.hasOwn(flash.macros,n)?flash.macros[n]:"";say("mMsg","")}
+$("mKey").onchange=showMacro;$("mKey").value="F3";
+$("mSave").onclick=()=>{const n=$("mKey").value;
+  try{flash.macros={...flash.macros,[n]:clean($("mText").value)}}catch(e){return say("mMsg",e.message,true)}
+  save();$("mText").value=flash.macros[n];say("mMsg",`Saved. Press ${n} to try it.`);log("cfg",`${n} macro saved, ${flash.macros[n].length} characters`);listMacros();draw()};
+// Fingerprints stay in memory only: nothing here is written to browser storage.
+const prints=new Map();let enroll=null,misses=0,lockUntil=0,ringTimer=0;
+["Right thumb","Right index","Left thumb","Left index","Someone else"].forEach(f=>$("fFinger").append(el("option",{value:f,textContent:f})));
+function ring(c){clearTimeout(ringTimer);$("sensor").className=c;if(c==="ok"||c==="no")ringTimer=setTimeout(()=>$("sensor").className=enroll?"wait":"",900)}
+function listPrints(){
+  $("fList").replaceChildren(...[...prints].map(([f,text])=>{
+    const box=el("input",{type:"password",value:text,maxLength:MAX,autocomplete:"off",placeholder:"Text to type",ariaLabel:"Text for "+f});
+    const store=()=>{try{prints.set(f,clean(box.value))}catch(e){return say("fMsg",e.message,true)}
+      box.value=prints.get(f);say("fMsg",`Saved. ${flash.needFn?"Click Fn, then touch":"Touch"} the sensor with your ${f.toLowerCase()}.`);log("cfg",`text saved for ${f.toLowerCase()}`)};
+    box.onkeydown=e=>{if(e.key==="Enter")store()};
+    return el("div",{className:"item"},el("b",{textContent:f}),box,
+      el("button",{className:"btn",textContent:"Show",ariaLabel:"Show text for "+f,onclick(e){const h=box.type==="password";box.type=h?"text":"password";e.target.textContent=h?"Hide":"Show"}}),
+      el("button",{className:"btn",textContent:"Save",ariaLabel:"Save text for "+f,onclick:store}),
+      el("button",{className:"btn",textContent:"Delete",ariaLabel:"Delete "+f,onclick(){prints.delete(f);say("fMsg",f+" removed.");log("fp",f.toLowerCase()+" removed");listPrints()}}))}));
+}
+const canAdd=()=>{$("fAdd").disabled=$("fFinger").value==="Someone else"};
+$("fFinger").onchange=canAdd;
+$("fAdd").onclick=()=>{const f=$("fFinger").value;if(prints.has(f))return say("fMsg",f+" is already added.",true);
+  enroll={f,n:0};ring("wait");say("fMsg","Touch the sensor.")};
+$("sensor").onclick=()=>{
+  const f=$("fFinger").value;lastKey=Date.now();
+  if(state==="sleep"){startup();log("pwr","woken by the fingerprint sensor")}
+  else if(state==="idle"){state="active";draw()}
+  if(enroll){
+    if(f!==enroll.f){enroll.n=0;ring("no");return say("fMsg",`That's a different finger. Start again with your ${enroll.f.toLowerCase()}.`,true)}
+    if(++enroll.n<2)return say("fMsg","Lift your finger, then touch again.");
+    prints.set(f,"");enroll=null;ring("ok");log("fp",f.toLowerCase()+" added");listPrints();return say("fMsg","Finger added. Now enter its text and save.");
+  }
+  const left=Math.ceil((lockUntil-Date.now())/1000);
+  if(left>0){ring("no");return say("fMsg",`Too many wrong fingers. Try again in ${left} s.`,true)}
+  if(!prints.has(f)){ring("no");log("fp","no match");
+    if(++misses>=5){misses=0;lockUntil=Date.now()+30000;log("fp","5 misses, sensor locked for 30 s");return say("fMsg","Too many wrong fingers. Try again in 30 s.",true)}
+    return say("fMsg","Finger not recognized. Nothing was typed.",true)}
+  misses=0;ring("ok");log("fp","match");
+  if(flash.needFn&&!fn())return say("fMsg","Recognized, but nothing was typed. Click Fn to hold it, then touch again.");
+  if(!prints.get(f))return say("fMsg","Recognized, but this finger has no text saved yet.");
+  say("fMsg",emit(prints.get(f),"fingerprint")?"Recognized. Typing its text.":"Recognized, but no computer is connected.");
+};
+$("fFn").checked=flash.needFn;$("fFn").onchange=e=>{flash.needFn=e.target.checked;save();log("cfg",`fingerprint ${flash.needFn?"needs Fn held":"works without Fn"}`)};
+// ---- build the page
+for(const k of KEYS){
+  byName[k.name]=k;const i=info(k.name);if(i[1])byCode[i[1]]=k.name;
+  const w=W[k.name]||1,b=document.createElement("button");b.className=/^(Esc|Enter)$/.test(k.name)?"key accent":"key";b.tabIndex=-1;b.dataset.key=k.name;
+  b.setAttribute("aria-label",k.name);b.title=`${k.name}: row ${k.row}, col ${k.col}, LED SW${k.sw} CS${k.cs}`;
+  b.style.cssText=`left:${(k.x-w/2)/18.25*100}%;top:${(k.y-.5)/6.5*100}%;width:${w/18.25*100}%;height:${100/6.5}%`;
+  const s=document.createElement("span");s.textContent=i[0];b.append(s);k.el=b;$("kb").append(b);
+  b.addEventListener("pointerdown",e=>{e.preventDefault();
+    if(/Fn$/.test(k.name)||MOD.test(sent(k.name))){k.latch=!k.latch;k.latch?press(k.name):release(k.name);draw();return}
+    b.setPointerCapture(e.pointerId);press(k.name)});
+  const up=()=>{if(!k.latch)release(k.name)};
+  b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up);
+}
+for(let i=0;i<17;i++)$("cols").insertAdjacentHTML("beforeend",`<i>${i}</i>`);
+for(let i=0;i<6;i++)$("rows").insertAdjacentHTML("beforeend",`<i>${i}</i>`);
+const unlatch=()=>{KEYS.forEach(k=>k.latch=false);releaseAll();draw()};
+addEventListener("keydown",e=>{
+  // Leave Command shortcuts and form controls to the browser.
+  if(!$("real").checked||e.metaKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||(e.target.tagName==="BUTTON"&&/^(Enter|Space|Tab)$/.test(e.code)))return;
+  const n=byCode[e.code];if(!n)return;e.preventDefault();
+  if(!e.repeat){press(n);if(n==="Caps")setTimeout(release,80,n)}
+});
+addEventListener("keyup",e=>{const n=byCode[e.code];if(n&&!byName[n].latch)release(n)});
+addEventListener("blur",unlatch);
+document.querySelectorAll(".btn").forEach(b=>b.addEventListener("click",e=>{if(e.detail)b.blur()}));
+$("volt").value=env.volt;$("scr").checked=$("drv").checked=true;$("room").value=env.room;$("chg").checked=false;
+$("volt").oninput=e=>{const was=pct()<20;env.volt=+e.target.value;if(!was&&pct()<20)log("batt","below 20%, backlight reduced");draw()};
+$("chg").onchange=e=>{env.chg=e.target.checked;log("batt",env.chg?"charging":"not charging");draw()};
+$("room").onchange=e=>{env.room=e.target.value;e.target.blur();draw()};
+$("scr").onchange=e=>{env.scr=e.target.checked;log("lcd",env.scr?"screen plugged in":"screen unplugged, typing still works");draw()};
+$("drv").onchange=e=>{env.drv=e.target.checked;log("i2c",env.drv?"LED driver answering again":"LED driver at 0x50 not answering, carrying on without backlight");draw()};
+document.querySelectorAll("input[type=checkbox],input[type=range]").forEach(i=>i.addEventListener("change",()=>i.blur()));
+$("clear").onclick=()=>{typed="";draw()};
+$("pair").onclick=()=>{flash.paired[flash.slot]=true;save();log("bt",`slot ${flash.slot+1} paired`);draw()};
+const goIdle=()=>{if(state!=="active")return;state="idle";log("led","45 s without a key, backlight off");draw()};
+$("idle").onclick=()=>{unlatch();goIdle()};
+$("sleep").onclick=()=>{if(state==="sleep")return;unlatch();state="sleep";log("pwr","deep sleep, all columns held high so any key can wake it");draw()};
+$("power").onclick=()=>{unlatch();$("log").textContent="";startup()};
+listMacros();showMacro();canAdd();
+setInterval(()=>{if(state==="active"&&!down.size&&Date.now()-lastKey>=45000)goIdle()},500);
+setInterval(()=>{if(state!=="active"||!flash.auto||!flash.on)return;const t=target(),v=Math.abs(t-lux)<1?t:lux+(t-lux)*.5;if(v!==lux){lux=v;log("als",`room is ${env.room==="day"?"daylight":env.room}, backlight moving to ${Math.round(v)}%`);draw()}},5000);
+startup();
+</script>
+</body>
+</html>
