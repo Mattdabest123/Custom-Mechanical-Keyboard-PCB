@@ -6,6 +6,7 @@ ZMK firmware for a custom 84-key nRF52840 keyboard. The owner is an EE student o
 
 - Full brief: `firmware/KB84_firmware_prompt.md` in the PCB repo (`~/TKL-Keyboard-PCB`).
 - Scope: main board only, Milestones 0 to 5. Do not start the brief's "Later" section until told to.
+- Added by the owner on 2026-12-26: key macros and fingerprint text, set from software. So far this is a simulator demo only. Plan and security review: `docs/macros-and-fingerprint.md`. Ask before starting its firmware.
 
 ## Working rules
 

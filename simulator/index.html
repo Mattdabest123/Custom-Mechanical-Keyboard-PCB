@@ -22,19 +22,32 @@ p{margin:4px 0 14px;color:var(--sub);max-width:75ch}
 .key:focus-visible span{outline:2px solid #fff}
 #oled{position:absolute;right:0;top:0;width:15.5%;height:15.4%;background:#cfd4cd;border-radius:3px}
 #oled canvas{width:100%;height:100%;display:block;object-fit:contain;image-rendering:pixelated}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px;margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:14px;margin-top:14px}
 section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
 label.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:7px 0}
 input[type=range]{width:130px;accent-color:var(--accent)}input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px}
 select,.btn{font:inherit;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 .btn{cursor:pointer}.btn:hover{border-color:var(--accent)}.btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-#typed{min-height:92px;max-height:150px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--bg)}
+#typed{min-height:150px;max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--bg)}
 #log{height:225px;overflow:auto;margin:0;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap}
 .mono{font:12px/1.6 ui-monospace,Menlo,monospace}
 .bits{display:flex;gap:2px;margin:3px 0 9px}.bits i{flex:1;text-align:center;font:normal 10px/18px ui-monospace,Menlo,monospace;border-radius:2px;background:var(--line);color:var(--ink)}
 .bits i.on{background:var(--accent);color:var(--bg)}
 dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0}dt{color:var(--sub)}dd{margin:0;text-align:right}
+.key.macro span::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:#5cc4b8}
+.setup{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px 32px}
+.setup h2{font-size:17px;grid-column:1/-1;margin:0}.setup h3{font-size:15px;margin:0 0 4px}.setup p{font-size:14px;margin:0 0 10px}
+.setup>div{min-width:0}
+textarea,input[type=text],input[type=password]{font:14px/1.4 ui-monospace,Menlo,monospace;width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+textarea{resize:vertical;min-height:70px;margin-top:4px}
+.item{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0}
+.item b{flex:none;min-width:48px}#fList b{flex:1}.item code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:13px ui-monospace,Menlo,monospace}
+.item input{flex:1 0 100%;order:1}.msg{min-height:21px;font-size:14px;margin:6px 0 2px}.msg.bad{color:#b3261e}
+.touch{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+#sensor{flex:none;width:76px;height:76px;border-radius:50%;border:6px solid #7d8790;background:#23272c;color:#fff;font:13px system-ui,sans-serif;cursor:pointer}
+#sensor.wait{border-color:#3d7fe0}#sensor.ok{border-color:#2ea05a}#sensor.no{border-color:#d0402f}
+@media(prefers-color-scheme:dark){.msg.bad{color:#ff9a8f}}
 </style>
 </head>
 <body>
@@ -43,10 +56,23 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0}dt{color:va
 <p>Click keys or type on your own keyboard. Click either Fn key to hold it down, then press a second key. This imitates the planned behavior; it does not run the real firmware.</p>
 <div class="scroll"><div id="case"><div id="kb"><div id="oled"><canvas id="lcd" width="160" height="68" aria-label="Keyboard screen"></canvas></div></div></div></div>
 <div class="grid">
-<section><h2>What the computer receives</h2>
+<section class="setup"><h2>KB84 Setup</h2>
+<div><h3>Key macros</h3>
+<p>Press the key by itself and the keyboard types your text. Hold Fn, Shift, Ctrl or Alt with it to get the normal key.</p>
+<label class="row">Key <select id="mKey"></select></label>
+<label>Text to type<textarea id="mText" maxlength="200" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
+<div class="btns" style="margin:6px 0 0"><button class="btn" id="mSave">Save to keyboard</button></div>
+<div class="msg" id="mMsg" role="status"></div><div id="mList"></div></div>
+<div><h3>Fingerprint</h3>
+<p>A recognized finger types its own text. This is a demo, so don't enter a real password.</p>
+<div class="touch"><button id="sensor">Touch</button><div style="flex:1;min-width:0"><label class="row" style="margin:0">Finger <select id="fFinger"></select></label><div class="btns" style="margin-top:7px"><button class="btn" id="fAdd">Add this finger</button></div></div></div>
+<label class="row">Only type while Fn is held <input type="checkbox" id="fFn"></label>
+<div class="msg" id="fMsg" role="status"></div><div id="fList"></div></div>
+<div><h3>What the computer receives</h3>
 <div id="typed" aria-live="polite"></div>
 <div class="mono" id="hid" style="margin-top:8px">No keys held</div>
 <div class="btns"><button class="btn" id="clear">Clear text</button><button class="btn" id="pair">Pair a computer to this slot</button></div>
+</div>
 </section>
 <section><h2>Change the conditions</h2>
 <label class="row">Battery <span><output id="voltO"></output> <input type="range" id="volt" min="3.3" max="4.1" step="0.01"></span></label>
@@ -77,7 +103,7 @@ const byName={},byCode={};
 // LED driver register for one LED: the CS7-CS12 half starts at offset 8.
 const pwmReg=k=>(k.sw-1)*0x10+(k.cs<=6?k.cs-1:k.cs+1);
 // ---- saved to "flash": survives Restart, like the settings partition
-const DEF={slot:0,mode:["win","win","win","win","win"],paired:[true,false,false,false,false],level:40,on:true,auto:false};
+const DEF={slot:0,mode:["win","win","win","win","win"],paired:[true,false,false,false,false],level:40,on:true,auto:false,macros:{F3:"Hello from my KB84!"},needFn:true};
 let flash;try{flash={...DEF,...JSON.parse(localStorage.kb84||"{}")}}catch{flash=structuredClone(DEF)}
 const save=()=>{try{localStorage.kb84=JSON.stringify(flash)}catch{}};
 const env={volt:3.92,chg:false,room:"indoor",scr:true,drv:true};
@@ -87,6 +113,22 @@ function log(tag,msg){const t=((Date.now()-boot)/1000).toFixed(2).padStart(8);co
 const mode=()=>flash.mode[flash.slot],connected=()=>state!=="sleep"&&flash.paired[flash.slot];
 const pct=()=>Math.round(Math.max(0,Math.min(1,(env.volt-3.3)/.8))*100);
 const fn=()=>down.has("LFn")||down.has("RFn");
+const modHeld=()=>[...down.values()].some(v=>v&&MOD.test(v));
+// ---- text typed by a macro or a fingerprint, one character at a time
+const MAX=200;let queue=[];
+function emit(text,why){
+  if(!connected()){log("bt","not connected, text not delivered");return false}
+  queue.push(...text);log("macro",`${why}: typing ${text.length} characters`);return true; // never log the text itself
+}
+setInterval(()=>{if(!queue.length)return;if(!connected()){queue=[];return}typed+=queue.shift();draw()},14);
+function clean(t){ // a USB/Bluetooth keyboard can only send keys on a US layout
+  t=t.replace(/\r\n?/g,"\n").replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\u2014/g,"--").replace(/\u2013/g,"-").replace(/\u2026/g,"...").replace(/\u00a0/g," ");
+  const bad=[...t].find(c=>!/[\x20-\x7e\n\t]/.test(c));
+  if(bad)throw Error(`"${bad}" isn't on a US keyboard, so it can't be typed. Remove it and save again.`);
+  if(!t)throw Error("Enter some text first.");
+  if(t.length>MAX)throw Error(`Use ${MAX} characters or fewer.`);
+  return t;
+}
 const target=()=>({dark:40,indoor:15,day:0})[env.room];
 function level(){ // backlight actually shown, 0-100
   if(state!=="active"||!flash.on||!env.drv)return 0;
@@ -119,6 +161,7 @@ function press(n){
   log("kscan",`${n} row ${k.row} col ${k.col} pressed`);
   if(n==="LFn"||n==="RFn"){down.set(n,null);draw();return}
   if(fn()&&fnAction(n)){down.set(n,null);draw();return}
+  if(!fn()&&!modHeld()&&Object.hasOwn(flash.macros,n)){down.set(n,null);emit(flash.macros[n],n);draw();return}
   const out=(fn()&&{Insert:"Print Screen",Home:"Scroll Lock",PgUp:"Pause"}[n])||sent(n);
   down.set(n,out);
   if(n==="Caps")caps=!caps;
@@ -158,7 +201,7 @@ function draw(){
   // Eased so low percentages are still visible on a monitor.
   $("kb").style.setProperty("--lit",lv?Math.sqrt(lv/100).toFixed(2):0);
   $("kb").style.setProperty("--glyph",lv?1:.62);
-  for(const k of KEYS){k.el.classList.toggle("down",down.has(k.name));k.el.classList.toggle("latched",k.latch===true)}
+  for(const k of KEYS){k.el.classList.toggle("down",down.has(k.name));k.el.classList.toggle("latched",k.latch===true);k.el.classList.toggle("macro",Object.hasOwn(flash.macros,k.name))}
   const held=[...down.keys()].map(n=>byName[n]);
   [...$("cols").children].forEach((e,i)=>e.classList.toggle("on",held.length?held.some(k=>k.col===i):true));
   [...$("rows").children].forEach((e,i)=>e.classList.toggle("on",held.some(k=>k.row===i)));
@@ -166,18 +209,72 @@ function draw(){
   const rows=[["Power state",{active:"awake",idle:"idle, backlight off",sleep:"deep sleep, columns held high"}[state]],["Battery",`${env.volt.toFixed(2)} V, ${pct()}%${env.chg?", charging":""}`],["Backlight",env.drv?`${lv}%${flash.auto?", auto":""}${pct()<20&&lv?", low battery":""}`:"driver missing"],["Last key held",last?`${last.name}: LED SW${last.sw} CS${last.cs}`:"none"],["Its PWM register",last?`${hex(pwmReg(last))} = ${hex(pwm)}`:"none"]];
   $("chip").innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("");
   const o=[...down.values()].filter(Boolean);
-  $("hid").textContent=!connected()?(state==="sleep"?"Asleep":"Not connected"):o.length?"Held: "+o.join(" + "):"No keys held";
+  $("hid").textContent=!connected()?(state==="sleep"?"Asleep":"Not connected"):queue.length?"Typing saved text":o.length?"Held: "+o.join(" + "):"No keys held";
   $("typed").textContent=typed;$("typed").scrollTop=1e6;
   $("voltO").textContent=env.volt.toFixed(2)+" V";$("pair").disabled=flash.paired[flash.slot]||state==="sleep";
   lcd();
 }
 function startup(){
+  queue=[];enroll=null;misses=0;lockUntil=0;ring("");say("fMsg","");
   boot=Date.now();lastKey=boot;state="active";caps=false;lux=flash.auto?target():flash.level;
   log("boot","KB84 starting, settings loaded");
   log("i2c",env.drv?"LED driver found at 0x50":"LED driver not answering at 0x50, carrying on without backlight");
   log("lcd",env.scr?"screen on":"no screen, carrying on");
   log("bt",`slot ${flash.slot+1}, ${flash.paired[flash.slot]?"connected":"advertising"}`);draw();
 }
+// ---- KB84 Setup
+const say=(id,t,bad)=>{$(id).textContent=t;$(id).classList.toggle("bad",!!bad)};
+const el=(tag,props,...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+["F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12","Insert","Delete","Home","End","PgUp","PgDn","Menu"].forEach(n=>$("mKey").append(el("option",{value:n,textContent:n})));
+function listMacros(){
+  $("mList").replaceChildren(...[...$("mKey").options].map(o=>o.value).filter(n=>Object.hasOwn(flash.macros,n)).map(n=>el("div",{className:"item"},el("b",{textContent:n}),el("code",{textContent:flash.macros[n].replace(/\n/g,"\u21b5").replace(/\t/g,"\u21e5")}),
+    el("button",{className:"btn",textContent:"Edit",ariaLabel:"Edit "+n,onclick(){$("mKey").value=n;showMacro();$("mText").focus()}}),
+    el("button",{className:"btn",textContent:"Delete",ariaLabel:"Delete "+n+" macro",onclick(){delete flash.macros[n];save();showMacro();say("mMsg",n+" is a normal key again.");log("cfg",n+" macro deleted");listMacros();draw()}}))));
+}
+function showMacro(){const n=$("mKey").value;$("mText").value=Object.hasOwn(flash.macros,n)?flash.macros[n]:"";say("mMsg","")}
+$("mKey").onchange=showMacro;$("mKey").value="F3";
+$("mSave").onclick=()=>{const n=$("mKey").value;
+  try{flash.macros={...flash.macros,[n]:clean($("mText").value)}}catch(e){return say("mMsg",e.message,true)}
+  save();$("mText").value=flash.macros[n];say("mMsg",`Saved. Press ${n} to try it.`);log("cfg",`${n} macro saved, ${flash.macros[n].length} characters`);listMacros();draw()};
+// Fingerprints stay in memory only: nothing here is written to browser storage.
+const prints=new Map();let enroll=null,misses=0,lockUntil=0,ringTimer=0;
+["Right thumb","Right index","Left thumb","Left index","Someone else"].forEach(f=>$("fFinger").append(el("option",{value:f,textContent:f})));
+function ring(c){clearTimeout(ringTimer);$("sensor").className=c;if(c==="ok"||c==="no")ringTimer=setTimeout(()=>$("sensor").className=enroll?"wait":"",900)}
+function listPrints(){
+  $("fList").replaceChildren(...[...prints].map(([f,text])=>{
+    const box=el("input",{type:"password",value:text,maxLength:MAX,autocomplete:"off",placeholder:"Text to type",ariaLabel:"Text for "+f});
+    const store=()=>{try{prints.set(f,clean(box.value))}catch(e){return say("fMsg",e.message,true)}
+      box.value=prints.get(f);say("fMsg",`Saved. ${flash.needFn?"Click Fn, then touch":"Touch"} the sensor with your ${f.toLowerCase()}.`);log("cfg",`text saved for ${f.toLowerCase()}`)};
+    box.onkeydown=e=>{if(e.key==="Enter")store()};
+    return el("div",{className:"item"},el("b",{textContent:f}),box,
+      el("button",{className:"btn",textContent:"Show",ariaLabel:"Show text for "+f,onclick(e){const h=box.type==="password";box.type=h?"text":"password";e.target.textContent=h?"Hide":"Show"}}),
+      el("button",{className:"btn",textContent:"Save",ariaLabel:"Save text for "+f,onclick:store}),
+      el("button",{className:"btn",textContent:"Delete",ariaLabel:"Delete "+f,onclick(){prints.delete(f);say("fMsg",f+" removed.");log("fp",f.toLowerCase()+" removed");listPrints()}}))}));
+}
+const canAdd=()=>{$("fAdd").disabled=$("fFinger").value==="Someone else"};
+$("fFinger").onchange=canAdd;
+$("fAdd").onclick=()=>{const f=$("fFinger").value;if(prints.has(f))return say("fMsg",f+" is already added.",true);
+  enroll={f,n:0};ring("wait");say("fMsg","Touch the sensor.")};
+$("sensor").onclick=()=>{
+  const f=$("fFinger").value;lastKey=Date.now();
+  if(state==="sleep"){startup();log("pwr","woken by the fingerprint sensor")}
+  else if(state==="idle"){state="active";draw()}
+  if(enroll){
+    if(f!==enroll.f){enroll.n=0;ring("no");return say("fMsg",`That's a different finger. Start again with your ${enroll.f.toLowerCase()}.`,true)}
+    if(++enroll.n<2)return say("fMsg","Lift your finger, then touch again.");
+    prints.set(f,"");enroll=null;ring("ok");log("fp",f.toLowerCase()+" added");listPrints();return say("fMsg","Finger added. Now enter its text and save.");
+  }
+  const left=Math.ceil((lockUntil-Date.now())/1000);
+  if(left>0){ring("no");return say("fMsg",`Too many wrong fingers. Try again in ${left} s.`,true)}
+  if(!prints.has(f)){ring("no");log("fp","no match");
+    if(++misses>=5){misses=0;lockUntil=Date.now()+30000;log("fp","5 misses, sensor locked for 30 s");return say("fMsg","Too many wrong fingers. Try again in 30 s.",true)}
+    return say("fMsg","Finger not recognized. Nothing was typed.",true)}
+  misses=0;ring("ok");log("fp","match");
+  if(flash.needFn&&!fn())return say("fMsg","Recognized, but nothing was typed. Click Fn to hold it, then touch again.");
+  if(!prints.get(f))return say("fMsg","Recognized, but this finger has no text saved yet.");
+  say("fMsg",emit(prints.get(f),"fingerprint")?"Recognized. Typing its text.":"Recognized, but no computer is connected.");
+};
+$("fFn").checked=flash.needFn;$("fFn").onchange=e=>{flash.needFn=e.target.checked;save();log("cfg",`fingerprint ${flash.needFn?"needs Fn held":"works without Fn"}`)};
 // ---- build the page
 for(const k of KEYS){
   byName[k.name]=k;const i=info(k.name);if(i[1])byCode[i[1]]=k.name;
@@ -196,7 +293,7 @@ for(let i=0;i<6;i++)$("rows").insertAdjacentHTML("beforeend",`<i>${i}</i>`);
 const unlatch=()=>{KEYS.forEach(k=>k.latch=false);releaseAll();draw()};
 addEventListener("keydown",e=>{
   // Leave Command shortcuts and form controls to the browser.
-  if(!$("real").checked||e.metaKey||/INPUT|SELECT/.test(e.target.tagName)||(e.target.tagName==="BUTTON"&&/^(Enter|Space|Tab)$/.test(e.code)))return;
+  if(!$("real").checked||e.metaKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||(e.target.tagName==="BUTTON"&&/^(Enter|Space|Tab)$/.test(e.code)))return;
   const n=byCode[e.code];if(!n)return;e.preventDefault();
   if(!e.repeat){press(n);if(n==="Caps")setTimeout(release,80,n)}
 });
@@ -216,6 +313,7 @@ const goIdle=()=>{if(state!=="active")return;state="idle";log("led","45 s withou
 $("idle").onclick=()=>{unlatch();goIdle()};
 $("sleep").onclick=()=>{if(state==="sleep")return;unlatch();state="sleep";log("pwr","deep sleep, all columns held high so any key can wake it");draw()};
 $("power").onclick=()=>{unlatch();$("log").textContent="";startup()};
+listMacros();showMacro();canAdd();
 setInterval(()=>{if(state==="active"&&!down.size&&Date.now()-lastKey>=45000)goIdle()},500);
 setInterval(()=>{if(state!=="active"||!flash.auto||!flash.on)return;const t=target(),v=Math.abs(t-lux)<1?t:lux+(t-lux)*.5;if(v!==lux){lux=v;log("als",`room is ${env.room==="day"?"daylight":env.room}, backlight moving to ${Math.round(v)}%`);draw()}},5000);
 startup();
