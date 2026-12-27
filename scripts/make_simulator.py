@@ -32,5 +32,10 @@ for family, name, kind, weight in (
 if html.count("/*FONTS*/") != 1:
     raise SystemExit("Font marker missing from template.html")
 html = html.replace("/*FONTS*/", fonts)
+for mark, text in (("/*BOARDS*/", (root / "simulator/boards.js").read_text()),
+                   ("/*VIALIST*/[]", json.dumps(json.loads((root / "simulator/via-keyboards.json").read_text()), ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"))):
+    if html.count(mark) != 1:
+        raise SystemExit(f"{mark} marker missing from template.html")
+    html = html.replace(mark, text)
 (root / "simulator/index.html").write_text(html.replace(marker, json.dumps(keys)))
 print("Wrote simulator/index.html with 84 keys")
