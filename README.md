@@ -5,6 +5,8 @@ KB84 is a custom **84-key wireless TKL mechanical keyboard**, designed in KiCad.
 ![Top of the KB84 main board](images/main-board-top.png)
 
 > **Status: work in progress.** The main board is designed and routed, but it hasn't been manufactured or tested yet. The firmware isn't written yet. Please don't order this board until it has been proven to work.
+>
+> You can already [try a simulator of the keyboard in your browser](#software-try-the-keyboard-in-your-browser).
 
 ## Features
 
@@ -62,6 +64,43 @@ The module doesn't have enough free pins for a full key matrix. Three shift regi
 The board is 353 × 129 mm with 4 layers: signals, ground, 3.3 V, signals. All the surface-mount parts are on the bottom, except the light sensor and its capacitor.
 
 ![Bottom of the KB84 main board](images/main-board-bottom.png)
+
+## Software: try the keyboard in your browser
+
+The KB84 simulator is a web page that shows how the finished keyboard is planned to work. You don't need the keyboard, and there's nothing to install.
+
+You can:
+
+- type on an on-screen KB84, using your mouse or your own keyboard
+- **set key macros:** choose a key such as F3 and the text it should type
+- **try the fingerprint sensor:** give each finger its own text, then touch the simulated sensor
+- switch between Mac and Windows mode, Bluetooth slots and backlight levels
+- see what happens when the battery is low or a part is missing
+
+> The simulator is a demo. It can't connect to a real keyboard, and the firmware for macros and the fingerprint sensor isn't written yet. **Don't enter real passwords.**
+
+### Download and open it
+
+The software is on a separate branch called [`KB84-Software`](https://github.com/Mattdabest123/Custom-Mechanical-Keyboard-PCB/tree/KB84-Software).
+
+1. **[Download the software (ZIP)](https://github.com/Mattdabest123/Custom-Mechanical-Keyboard-PCB/archive/refs/heads/KB84-Software.zip)**.
+2. Unzip the file. On a Mac, double-click it. On Windows, right-click it and choose **Extract All**.
+3. Open the unzipped folder, then the `simulator` folder.
+4. Double-click `index.html`. The simulator opens in your web browser.
+
+To download it from the GitHub page instead, click the **main** button above the file list, choose **KB84-Software**, then click **Code** and **Download ZIP**.
+
+### Try a macro
+
+1. Click **F3** on the on-screen keyboard. Its example text appears under **What the computer receives**.
+2. Under **KB84 Setup**, change the text and click **Save to keyboard**.
+3. Click **F3** again to see your own text.
+
+### Try the fingerprint sensor
+
+1. Choose a finger, click **Add this finger**, then click **Touch** twice.
+2. Enter some text for that finger and click **Save**.
+3. Click **Fn** on the on-screen keyboard to hold it down, then click **Touch**.
 
 ## What's in this repo
 
