@@ -53,12 +53,12 @@ header{display:flex;justify-content:space-between;align-items:center;gap:16px}
 
 /* ---- the case */
 .scroll{overflow-x:auto;padding:0 0 26px;margin:0 -16px;padding-inline:16px}
-#case{min-width:800px;background:var(--case);border-radius:7px;padding:19px 20px 22px;
+#case{--bw:18.25;--bh:6.5;position:relative;min-width:calc(var(--bw)*43.8px);max-width:calc(var(--bw)*62.5px + 54px);background:var(--case);border-radius:7px;padding:19px 20px 22px;
   box-shadow:inset 0 2px 0 var(--case-lip),0 9px 0 var(--case-edge),0 18px 16px -4px var(--cast)}
 #plate{position:relative;background:var(--plate);border-radius:3px;padding:7px;overflow:hidden;
   box-shadow:0 0 0 2px var(--case-edge),0 3px 0 1px var(--case-lip)}
-#kb{position:relative;width:100%;aspect-ratio:18.25/6.5;container-type:inline-size}
-#kb>*{--u:calc(100cqw/18.25)}
+#kb{position:relative;width:100%;aspect-ratio:var(--bw)/var(--bh);container-type:inline-size}
+#kb>*{--u:calc(100cqw/var(--bw))}
 
 /* Backlight: one patch per LED on the plate, seen only through the gaps. */
 #leds{position:absolute;inset:0;filter:blur(calc(var(--u)*.085));opacity:calc(var(--lit,0)*var(--leak-max));transition:opacity .25s}
@@ -91,6 +91,24 @@ header{display:flex;justify-content:space-between;align-items:center;gap:16px}
 /* a small notch of legend color marks keys that hold a macro */
 .key.macro .top::before{content:"";position:absolute;right:calc(var(--u)*.09);bottom:calc(var(--u)*.09);width:calc(var(--u)*.11);height:calc(var(--u)*.11);background:var(--leg)}
 
+/* shapes the KB84 doesn't have: ISO and stepped keys, and knobs */
+.side2,.top2{position:absolute;background:var(--side);border-radius:calc(var(--u)*.07)}.top2{background:var(--top);border-radius:calc(var(--u)*.085)}
+.key.knob .cap,.key.knob .top{border-radius:50%}.key.knob .top{inset:calc(var(--u)*.12);box-shadow:inset 0 0 0 calc(var(--u)*.05) var(--side)}
+body.other .kb84{display:none!important}
+body.other .scroll{padding-top:64px;margin-top:-34px}
+
+/* ---- picking another keyboard */
+#board{border:3px solid var(--ink);border-radius:3px;background:var(--well);padding:16px 18px;margin:0 0 20px}
+#board[hidden]{display:none}#board p{margin:0 0 10px}
+.pickrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 40px}
+#board label{display:block;font-weight:700;margin-bottom:5px}
+#bList{list-style:none;margin:8px 0 0;padding:0;max-height:236px;overflow:auto;border-top:1px solid var(--rule)}
+#bList:empty{display:none}
+#bList button{display:block;width:100%;text-align:left;padding:7px 6px;border:0;border-bottom:1px solid var(--rule);background:none;cursor:pointer}
+#bList button:hover{background:var(--ink);color:var(--desk)}#bList button:focus-visible{outline-offset:-2px}
+#bOpts{display:flex;flex-wrap:wrap;gap:10px 20px}#bOpts:not(:empty){margin-top:14px}#bOpts label{font-weight:400;margin:0}
+#bNote{font-size:15px;margin:0 0 26px}#bNote:empty{display:none}
+
 /* ---- status display */
 #oled{position:absolute;right:0;top:0;width:calc(var(--u)*3);height:calc(var(--u)*1.32);display:flex;align-items:center;justify-content:center;background:var(--lcd-frame);border-radius:2px}
 #lcd{display:block;background:var(--lcd-paper)}
@@ -102,7 +120,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:16px}
 
 /* ---- the tour: he walks along the top edge of what he's saying */
 #tour{position:fixed;left:12px;right:12px;bottom:12px;z-index:10;max-width:860px;margin:auto;display:flex;align-items:center;gap:10px 24px;padding:14px 16px;background:var(--well);border:3px solid var(--ink);border-radius:3px}
-#tour[hidden],#tArrow[hidden]{display:none}
+#tour[hidden],#tArrow[hidden],#tShade[hidden]{display:none}
+#tShade{position:fixed;inset:0;width:100%;height:100%;z-index:8}
 #tGuy{position:absolute;bottom:100%;left:0;pointer-events:none}
 #tText{flex:1;margin:0;font-size:19px;line-height:1.35;color:var(--ink);max-width:none}
 #tText span+span{opacity:0}
@@ -148,10 +167,11 @@ textarea{display:block;resize:vertical;min-height:84px;font-size:18px}
 .touch>div{flex:1;min-width:0}.touch select{width:100%}
 
 .bench{display:grid;grid-template-columns:270px minmax(0,1fr);gap:32px 72px;margin-top:52px;padding-top:26px;border-top:3px solid var(--ink);font-size:15px}
-.bits{display:flex;gap:2px;margin:3px 0 12px}.bits i{flex:1;text-align:center;font-style:normal;font-size:12px;line-height:20px;background:var(--well);color:var(--ink-soft)}
+.bits{display:flex;flex-wrap:nowrap;overflow:hidden;gap:2px;margin:3px 0 12px}.bits i{flex:1;text-align:center;font-style:normal;font-size:12px;line-height:20px;background:var(--well);color:var(--ink-soft)}
 .bits i.on{background:var(--ink);color:var(--desk)}
 dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0 0 24px;max-width:430px}dt{color:var(--ink-soft)}dd{margin:0;font-variant-numeric:tabular-nums}
 #log{height:210px;overflow:auto;margin:0;padding:8px 10px;background:var(--well);font:14px/1.5 "National Park",sans-serif;font-variant-numeric:tabular-nums;white-space:pre-wrap;tab-size:58px}
+@media(max-width:700px){.pickrow{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){.setup,.bench{grid-template-columns:minmax(0,1fr);gap:36px}.print{max-width:420px}}
 @media(max-width:640px){#tour{flex-direction:column;align-items:stretch}#tour .btns{justify-content:flex-end}#tCount{margin-right:auto}}
 @media(max-width:520px){.out{grid-template-columns:minmax(0,1fr)}#hid{text-align:left;order:1}.out .btns{order:2}}
@@ -161,12 +181,21 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0 0 24px;max-
 <body>
 <div id="tour" role="region" aria-label="Tutorial" hidden><canvas id="tGuy" aria-hidden="true"></canvas><p id="tText" aria-hidden="true"><span></span><span></span></p><div class="sr" id="tLive" aria-live="polite"></div>
 <div class="btns"><span id="tCount"></span><button class="btn quiet" id="tEnd"></button><button class="btn" id="tNext"></button></div></div>
+<canvas id="tShade" aria-hidden="true" hidden></canvas>
 <canvas id="tArrow" aria-hidden="true" hidden></canvas>
 <main>
 <header><h1>KB84 simulator</h1><div class="tools"><button class="btn" id="tStart">Tutorial</button><button class="btn" id="theme"></button></div></header>
 <div class="lead"><p class="intro">Click a key, or just type. Click Fn to hold it. Firmware's still in progress.</p>
-<label>Light effect <select id="fx"><option value="solid">Solid</option><option value="wave">Wave</option><option value="breathe">Breathe</option><option value="ripple">Ripple</option><option value="twinkle">Twinkle</option></select></label><p id="fxNote" role="status"></p></div>
-<div class="scroll"><div id="case"><div id="plate"><div id="kb"><div id="leds" aria-hidden="true"></div><div id="oled"><canvas id="lcd" role="img"></canvas></div><canvas id="guy" aria-hidden="true"></canvas><button id="poke" aria-label="Poke the little guy"></button></div></div></div></div>
+<div class="tools"><button class="btn" id="bOpen" aria-expanded="false" aria-controls="board">Keyboard: KB84</button><label>Light effect <select id="fx"><option value="solid">Solid</option><option value="wave">Wave</option><option value="breathe">Breathe</option><option value="ripple">Ripple</option><option value="twinkle">Twinkle</option></select></label></div><p id="fxNote" role="status"></p></div>
+<section id="board" aria-label="Pick a keyboard" hidden>
+<div class="pickrow"><div><p><b>Plug in your keyboard and I'll find it.</b> Works with any keyboard VIA supports. It only reads the layout and key labels, and never changes your keyboard.</p>
+<button class="btn" id="bFindIt">Find my keyboard</button> <button class="btn quiet" id="bHome">Back to the KB84</button></div>
+<div><label for="bSearch">Or look it up by name</label><input type="text" id="bSearch" autocomplete="off" spellcheck="false"><ul id="bList"></ul></div></div>
+<div id="bOpts"></div><div class="msg" id="bMsg" role="status"></div>
+<p style="font-size:14px;margin:8px 0 0">Layouts load from VIA's open-source collection at usevia.app, so picking a new one needs internet.</p>
+</section>
+<div class="scroll"><div id="case"><div id="plate"><div id="kb"><div id="leds" aria-hidden="true"></div><div id="oled" class="kb84"><canvas id="lcd" role="img"></canvas></div><canvas id="guy" aria-hidden="true"></canvas><button id="poke" aria-label="Poke the little guy"></button></div></div></div></div>
+<p id="bNote" role="status"></p>
 
 <section class="out">
 <h2>What the computer receives</h2><div id="hid">No keys held</div>
@@ -176,12 +205,12 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0 0 24px;max-
 
 <div class="setup">
 <section><h2>Macros</h2>
-<p>Click F1–F12, Menu, or anything from Ins to PgDn to give that key some text. Press the key alone to type it. With Fn, Shift, Ctrl or Alt held, you get the normal key.</p>
+<p id="mHelp">Click F1–F12, Menu, or anything from Ins to PgDn to give that key some text. Press the key alone to type it. With Fn, Shift, Ctrl or Alt held, you get the normal key.</p>
 <div id="editor" hidden><label for="mText" id="mName"></label><textarea id="mText" maxlength="200" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
 <div class="btns"><button class="btn" id="mSave">Save to keyboard</button><button class="btn quiet" id="mClose">Close</button></div></div>
 <div class="msg" id="mMsg" role="status"></div><div id="mList"></div>
 </section>
-<section class="print"><h2>Fingerprint</h2>
+<section class="print kb84"><h2>Fingerprint</h2>
 <p>Each finger types its own text. It's a demo, so no real passwords.</p>
 <div class="touch"><button id="sensor">Touch</button><div><select id="fFinger" aria-label="Finger"></select></div></div>
 <div class="btns"><button class="btn" id="fAdd">Add this finger</button></div>
@@ -192,46 +221,56 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0 0 24px;max-
 
 <div class="bench">
 <section><h2>Mess with it</h2>
-<label class="row">Battery <span><output id="voltO"></output> <input type="range" id="volt" min="3.3" max="4.1" step="0.01" aria-label="Battery voltage"></span></label>
-<label class="row">Charging <input type="checkbox" id="chg"></label>
-<label class="row">Room light <select id="room"><option value="dark">Dark</option><option value="indoor">Indoor</option><option value="day">Daylight</option></select></label>
-<label class="row">Screen plugged in <input type="checkbox" id="scr"></label>
-<label class="row">LED driver answers <input type="checkbox" id="drv"></label>
+<label class="row kb84">Battery <span><output id="voltO"></output> <input type="range" id="volt" min="3.3" max="4.1" step="0.01" aria-label="Battery voltage"></span></label>
+<label class="row kb84">Charging <input type="checkbox" id="chg"></label>
+<label class="row kb84">Room light <select id="room"><option value="dark">Dark</option><option value="indoor">Indoor</option><option value="day">Daylight</option></select></label>
+<label class="row kb84">Screen plugged in <input type="checkbox" id="scr"></label>
+<label class="row kb84">LED driver answers <input type="checkbox" id="drv"></label>
 <label class="row">Little guy <input type="checkbox" id="guyOn"></label>
 <label class="row">Use my real keyboard <input type="checkbox" id="real" checked></label>
-<p style="font-size:14px">While you're typing, Tab goes to the KB84. Shift+Tab moves around the page.</p>
+<p style="font-size:14px">While you're typing, Tab goes to the keyboard on screen. Shift+Tab moves around the page.</p>
 <div class="btns"><button class="btn" id="idle">Skip 45 s idle</button><button class="btn" id="sleep">Deep sleep</button><button class="btn" id="power">Restart keyboard</button></div>
 </section>
 <section><h2>Inside the hardware</h2>
-<div>Column outputs, COL0 to COL16</div><div class="bits" id="cols"></div>
-<div>Row inputs, ROW0 to ROW5</div><div class="bits" id="rows"></div>
+<div id="colsT"></div><div class="bits" id="cols"></div>
+<div id="rowsT"></div><div class="bits" id="rows"></div>
 <dl id="chip"></dl>
 <h2>Firmware log</h2><pre id="log" tabindex="0" aria-label="Firmware log"></pre></section>
 </div>
 </main>
 <script>
 "use strict";
-const KEYS=/*KEYS*/[];
+/*BOARDS*/
+const VIA=/*VIALIST*/[]; // [name, ID, 2 or 3]
+const KB84={name:"KB84",keys:/*KEYS*/[],bw:18.25,bh:6.5,rows:6,cols:17};
+let board=KB84,KEYS=KB84.keys;const native=()=>board===KB84;
 const $=id=>document.getElementById(id);
 // ---- names: CSV key -> [label, browser key code, typed, shifted]
 const T={Esc:["Esc","Escape"],Grave:["`","Backquote","`","~"],Minus:["-","Minus","-","_"],Equal:["=","Equal","=","+"],Backspace:["Backspace","Backspace"],Insert:["Ins","Insert"],Home:["Home","Home"],PgUp:["PgUp","PageUp"],Tab:["Tab","Tab","\t","\t"],LBracket:["[","BracketLeft","[","{"],RBracket:["]","BracketRight","]","}"],Backslash:["\\","Backslash","\\","|"],Delete:["Del","Delete"],End:["End","End"],PgDn:["PgDn","PageDown"],Caps:["Caps","CapsLock"],Semicolon:[";","Semicolon",";",":"],Quote:["'","Quote","'",'"'],Enter:["Enter","Enter","\n","\n"],LShift:["Shift","ShiftLeft"],RShift:["Shift","ShiftRight"],Comma:[",","Comma",",","<"],Period:[".","Period",".",">"],Slash:["/","Slash","/","?"],Up:["↑","ArrowUp"],Down:["↓","ArrowDown"],Left:["←","ArrowLeft"],Right:["→","ArrowRight"],LCtrl:["Ctrl","ControlLeft"],RCtrl:["Ctrl","ControlRight"],LFn:["Fn",""],RFn:["Fn",""],LAlt_Cmd:["Alt / Cmd","AltLeft"],RAlt_Opt:["Alt / Opt","AltRight"],Menu:["Menu","ContextMenu"],Space:["","Space"," "," "]};
 const W={Backspace:2,Tab:1.5,Backslash:1.5,Caps:1.75,Enter:2.25,LShift:2.25,RShift:2.75,Space:6.25,LCtrl:1.25,LFn:1.25,LAlt_Cmd:1.25,RAlt_Opt:1.25,RFn:1.25,Menu:1.25,RCtrl:1.25};
+Object.assign(T,{LGui:["Win","MetaLeft"],RGui:["Win","MetaRight"],PrtSc:["PrtSc","PrintScreen"],ScrLk:["ScrLk","ScrollLock"],Pause:["Pause","Pause"],NUHS:["\\","IntlHash","\\","|"],NUBS:["\\","IntlBackslash","\\","|"],Fn:["Fn",""],
+  NumLk:["Num","NumLock"],KPSlash:["/","NumpadDivide","/","/"],KPStar:["*","NumpadMultiply","*","*"],KPMinus:["-","NumpadSubtract","-","-"],KPPlus:["+","NumpadAdd","+","+"],KPEnter:["Enter","NumpadEnter","\n","\n"],KPDot:[".","NumpadDecimal",".","."],KPEqual:["=","NumpadEqual","=","="],
+  Mute:["Mute","AudioVolumeMute"],VolUp:["Vol+","AudioVolumeUp"],VolDn:["Vol-","AudioVolumeDown"],Next:["Next","MediaTrackNext"],Prev:["Prev","MediaTrackPrevious"],Stop:["Stop","MediaStop"],Play:["Play","MediaPlayPause"],BriUp:["Bri+",""],BriDn:["Bri-",""]});
+for(let i=0;i<10;i++)T["KP"+i]=[""+i,"Numpad"+i,""+i,""+i];
 const info=n=>T[n]||(/^[A-Z]$/.test(n)?[n,"Key"+n,n.toLowerCase(),n]:/^\d$/.test(n)?[n,"Digit"+n,n,")!@#$%^&*("[+n]]:[n,n]);
 const byName={},byCode={};
 // LED driver register for one LED: the CS7-CS12 half starts at offset 8.
 const pwmReg=k=>(k.sw-1)*0x10+(k.cs<=6?k.cs-1:k.cs+1);
 // ---- saved to "flash": survives Restart, like the settings partition
-const DEF={slot:0,mode:["win","win","win","win","win"],paired:[true,false,false,false,false],level:40,on:true,auto:false,macros:{F3:"Hello from my KB84!"},needFn:true,guy:true,fx:"solid"};
+const DEF={slot:0,mode:["win","win","win","win","win"],paired:[true,false,false,false,false],level:40,on:true,auto:false,macros:{F3:"Hello from my KB84!"},needFn:true,guy:true,fx:"solid",board:null,boardMacros:{}};
 let flash;try{flash={...DEF,...JSON.parse(localStorage.kb84||"{}")}}catch{flash=structuredClone(DEF)}
+// Each keyboard keeps its own macros.
+const macros=()=>native()?flash.macros:(flash.boardMacros[board.id]??={});
 const save=()=>{try{localStorage.kb84=JSON.stringify(flash)}catch{}};
 const env={volt:3.92,chg:false,room:"indoor",scr:true,drv:true};
 const down=new Map();   // key name -> what was sent when it was pressed
 let engaged=false; // true once the KB84 has been used, so Tab can reach the page before that
 let state="active",caps=false,lastKey=Date.now(),boot=Date.now(),lux=15,clearTimer=0,typed="";
 function log(tag,msg){const t=((Date.now()-boot)/1000).toFixed(2).padStart(8);const l=$("log");l.textContent=(l.textContent+`${t.trim()}\t${tag}\t${msg}\n`).split("\n").slice(-300).join("\n");l.scrollTop=l.scrollHeight}
-const mode=()=>flash.mode[flash.slot],connected=()=>state!=="sleep"&&flash.paired[flash.slot];
+const mode=()=>flash.mode[flash.slot],connected=()=>state!=="sleep"&&(!native()||flash.paired[flash.slot]);
 const pct=()=>Math.round(Math.max(0,Math.min(1,(env.volt-3.3)/.8))*100);
-const fn=()=>down.has("LFn")||down.has("RFn");
+const layersHeld=()=>[...down.keys()].map(n=>byName[n]?.mo).filter(Boolean);
+const fn=()=>native()?down.has("LFn")||down.has("RFn"):layersHeld().length>0;
 const modHeld=()=>[...down.values()].some(v=>v&&MOD.test(v));
 // ---- text typed by a macro or a fingerprint, one character at a time
 const MAX=200;let queue=[];
@@ -250,12 +289,13 @@ function clean(t){ // a USB/Bluetooth keyboard can only send keys on a US layout
 }
 const target=()=>({dark:40,indoor:15,day:0})[env.room];
 function level(){ // backlight actually shown, 0-100
-  if(state!=="active"||!flash.on||!env.drv)return 0;
+  if(state!=="active"||!flash.on)return 0;if(!native())return flash.level||40;if(!env.drv)return 0;
   let v=flash.auto?lux:flash.level;
   return Math.round(pct()<20?v/2:v);
 }
 function sent(n){ // key -> what the computer sees, for this slot's mode
   const mac=mode()==="mac";
+  if(!native()&&/Gui$|^[LR]Alt/.test(n)){const g=/Gui$/.test(n);return(n[0]==="L"?"Left ":"Right ")+(g?(mac?"Command":"Win"):mac?"Option":"Alt")}
   if(n==="LAlt_Cmd")return fn()?(mac?"Left Option":"Left Win"):(mac?"Left Command":"Left Alt");
   if(n==="RAlt_Opt")return mac?"Right Option":"Right Alt";
   return({LShift:"Left Shift",RShift:"Right Shift",LCtrl:"Left Ctrl",RCtrl:"Right Ctrl",Space:"Space",Caps:"Caps Lock"})[n]||info(n)[0];
@@ -278,22 +318,33 @@ function press(n){
   if(state==="sleep"){boot=Date.now();state="active";caps=false;log("pwr","woken by a key; the chip restarts and reloads its settings")}
   else if(state==="idle"){state="active";log("led","key pressed, backlight back on")}
   log("kscan",`${n} row ${k.row} col ${k.col} pressed`);
+  if(!native())return pressOther(k);
   if(n==="LFn"||n==="RFn"){down.set(n,null);draw();return}
   if(fn()&&fnAction(n)){down.set(n,null);draw();return}
-  if(!fn()&&!modHeld()&&Object.hasOwn(flash.macros,n)){down.set(n,null);saw.macro=n;emit(flash.macros[n],n);draw();return}
+  if(!fn()&&!modHeld()&&Object.hasOwn(macros(),n)){down.set(n,null);saw.macro=n;emit(macros()[n],n);draw();return}
   const out=(fn()&&{Insert:"Print Screen",Home:"Scroll Lock",PgUp:"Pause"}[n])||sent(n);
   down.set(n,out);
   if(n==="Caps")caps=!caps;
   if(connected())type(n,out);else log("bt","not connected, key not delivered");
   draw();
 }
-function type(n,out){
+function pressOther(k){ // any other keyboard: what the key does depends on its own keymap
+  const a=onLayer(k,layersHeld()),n=a.kind;
+  if(k.mo||a.mo){k.mo??=a.mo;down.set(k.name,null);draw();return}
+  if(n&&!fn()&&!modHeld()&&n===k.name&&Object.hasOwn(macros(),n)){down.set(k.name,null);saw.macro=n;emit(macros()[n],n);draw();return}
+  const out=!n?a.label||"a key with no label":a.combo?[...a.combo,info(n)[0]].join(" + "):sent(n);
+  down.set(k.name,out);
+  if(n==="Caps")caps=!caps;
+  if(n&&!a.combo&&!(fn()&&!k.layers)&&connected())type(n,out,a.shift);
+  draw();
+}
+function type(n,out,shifted){
   const held=[...down.values()].filter(v=>v&&MOD.test(v));
   if(held.some(m=>!/Shift/.test(m)))return;            // a shortcut, not text
   if(out!==sent(n))return;
   if(n==="Backspace"){typed=[...typed].slice(0,-1).join("");return}
   const i=info(n);if(!i[2])return;
-  const sh=held.length>0;typed+=/^[A-Z]$/.test(n)?i[sh!==caps?3:2]:i[sh?3:2];
+  const sh=held.length>0||!!shifted;typed+=/^[A-Z]$/.test(n)?i[sh!==caps?3:2]:i[sh?3:2];
 }
 function release(n){
   if(!down.has(n))return;
@@ -327,6 +378,7 @@ setInterval(()=>{if(calm.matches||!(hit||strip.some(Boolean)))return;strip.shift
 function lcd(){
   const c=$("lcd"),holder=$("oled");holder.style.visibility=env.scr?"visible":"hidden";
   lcdBits.fill(0);
+  if(!native())return;
   const p=pct(),mac=mode()==="mac",on=connected(),f=fn(),y0=11,bottom=caps?24:34;
   if(state!=="sleep"){
     // top line: Bluetooth slot, operating system, battery
@@ -365,24 +417,26 @@ function draw(){
   const lv=level();
   // Eased so low percentages are still visible on a monitor.
   $("leds").style.setProperty("--lit",lv?Math.sqrt(lv/100).toFixed(2):0);
-  for(const k of KEYS){const d=down.has(k.name);k.el.classList.toggle("down",d);k.led.classList.toggle("on",d);if(k.holds)k.el.setAttribute("aria-pressed",d);k.el.classList.toggle("macro",Object.hasOwn(flash.macros,k.name))}
+  for(const k of KEYS){const d=down.has(k.name);k.el.classList.toggle("down",d);k.led.classList.toggle("on",d);if(k.holds)k.el.setAttribute("aria-pressed",d);k.el.classList.toggle("macro",Object.hasOwn(macros(),k.name))}
   const held=[...down.keys()].map(n=>byName[n]);
   [...$("cols").children].forEach((e,i)=>e.classList.toggle("on",held.length?held.some(k=>k.col===i):true));
   [...$("rows").children].forEach((e,i)=>e.classList.toggle("on",held.some(k=>k.row===i)));
   const last=held.at(-1),pwm=last?Math.round(lv*2.55*fxAt(last)):0,hex=v=>"0x"+v.toString(16).toUpperCase().padStart(2,"0");
-  const rows=[["Power state",{active:"awake",idle:"idle, backlight off",sleep:"deep sleep, columns held high"}[state]],["Battery",`${env.volt.toFixed(2)} V, ${pct()}%${env.chg?", charging":""}`],["Backlight",env.drv?`${lv}%${flash.auto?", auto":""}${pct()<20&&lv?", low battery":""}`:"driver missing"],["Last key held",last?`${last.name}: LED SW${last.sw} CS${last.cs}`:"none"],["Its PWM register",last?`${hex(pwmReg(last))} = ${hex(pwm)}`:"none"]];
+  const rows=[["Power state",{active:"awake",idle:"idle, backlight off",sleep:"deep sleep, columns held high"}[state]],["Battery",`${env.volt.toFixed(2)} V, ${pct()}%${env.chg?", charging":""}`],["Backlight",env.drv?`${lv}%${flash.auto?", auto":""}${pct()<20&&lv?", low battery":""}`:"driver missing"],["Last key held",last?`${last.name}: LED SW${last.sw} CS${last.cs}`:"none"],["Its PWM register",last&&last.sw?`${hex(pwmReg(last))} = ${hex(pwm)}`:"none"]].filter((_,i)=>native()||i===0||i===2);
+  if(!native())rows.push(["Last key held",last?`${last.name}: row ${last.row}, col ${last.col}`:"none"]);
   $("chip").innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("");
   const o=[...down.values()].filter(Boolean);
   $("hid").textContent=!connected()?(state==="sleep"?"Asleep":"Not connected"):queue.length?"Typing saved text":o.length?"Held: "+o.join(" + "):fn()?"Fn held":"No keys held";
   $("typed").textContent=typed;$("typed").scrollTop=1e6;
-  $("voltO").textContent=env.volt.toFixed(2)+" V";$("pair").hidden=flash.paired[flash.slot]||state==="sleep";
+  $("voltO").textContent=env.volt.toFixed(2)+" V";$("pair").hidden=!native()||flash.paired[flash.slot]||state==="sleep";
   lcd();
 }
 function startup(){
   queue=[];enroll=null;misses=0;lockUntil=0;ring("");say("fMsg","");
   lastCap="";strip.fill(0);
   boot=Date.now();lastKey=boot;state="active";caps=false;lux=flash.auto?target():flash.level;
-  log("boot","KB84 starting, settings loaded");
+  log("boot",`${board.name} starting, settings loaded`);
+  if(!native()){log("board",`${KEYS.length} keys on a ${board.rows} x ${board.cols} matrix, ${board.real?"labels read from the keyboard":board.guessed?"labels guessed from the shape":"no labels"}`);draw();sweep();return}
   log("i2c",env.drv?"LED driver found at 0x50":"LED driver not answering at 0x50, carrying on without backlight");
   log("lcd",env.scr?"screen on":"no screen, carrying on");
   log("bt",`slot ${flash.slot+1}, ${flash.paired[flash.slot]?"connected":"advertising"}`);draw();sweep();
@@ -429,16 +483,16 @@ const guyFx=(k,x,y)=>{guy.fx.push({k,x,y,t:0});if(guy.fx.length>4)guy.fx.shift()
 function guyDo(act,fx){if(!flash.guy&&!tour)return;if(!guy.up)guy.fx=[];guy.up=true;guy.energy=Math.max(guy.energy,5);guy.act=act;guy.actT=0;if(fx)guyFx(fx,40,8);guyDraw()}
 function guyHit(n){
   if(!flash.guy&&!tour)return;
-  const k=byName[n];guy.look=k?Math.sign(k.row-3):0;guy.arm^=1;guy.energy=Math.min(14,guy.energy+1);
+  const k=byName[n];guy.look=k?Math.sign(Math.round(k.y-(native()?3.5:board.bh/2))):0;guy.arm^=1;guy.energy=Math.min(14,guy.energy+1);
   if(!guy.up&&guy.energy>=4)guyDo("hop","bang");       // fine, he's awake
   else if(guy.up&&n==="Enter")guyDo("hop");
   guyDraw();
 }
 function guyDraw(){
   const c=$(tour?"tGuy":"guy"),show=flash.guy&&!tour;$("guy").style.display=$("poke").style.display=show?"":"none";if(!show&&!tour)return;
-  const r=devicePixelRatio||1,u=$("kb").clientWidth/18.25,px=tour?Math.round(3*r):Math.max(1,Math.floor(u*r/20));
+  const r=devicePixelRatio||1,u=$("kb").clientWidth/18.25,px=tour||!native()?Math.round(3*r):Math.max(1,Math.floor(u*r/20));
   const w=GW*px,h=GH*px;if(c.width!==w||c.height!==h){c.width=w;c.height=h}
-  c.style.width=w/r+"px";c.style.height=h/r+"px";if(!tour)c.style.marginTop=u*1.52-h/r+"px";if(!tour)c.style.marginLeft=(u*3-w/r)/2+"px"; // feet stay on the Up key
+  c.style.width=w/r+"px";c.style.height=h/r+"px";if(!tour)c.style.marginTop=native()?u*1.52-h/r+"px":"";if(!tour)c.style.marginLeft=native()?(u*3-w/r)/2+"px":""; // feet stay on the Up key
   const g=c.getContext("2d");g.clearRect(0,0,w,h);
   const d=(x,y,col)=>{g.fillStyle=INK[col]||col;g.fillRect(Math.round(x)*px,Math.round(y)*px,px,px)};
   const still=calm.matches;
@@ -487,23 +541,24 @@ systemDark.addEventListener("change",showTheme);showTheme();
 // ---- KB84 Setup
 const say=(id,t,bad)=>{$(id).textContent=t;$(id).classList.toggle("bad",!!bad)};
 const el=(tag,props,...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const canMacro=()=>CAN_MACRO.filter(n=>byName[n]);
 const CAN_MACRO=["F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12","Insert","Delete","Home","End","PgUp","PgDn","Menu"];
 let picked=null;const drafts={}; // unsaved text is kept when you click another key
 function pick(n){
-  if(!CAN_MACRO.includes(n)||picked===n)return;
+  if(!canMacro().includes(n)||picked===n)return;
   picked=n;$("editor").hidden=false;$("mName").textContent=n+" types";
-  $("mText").value=drafts[n]??(Object.hasOwn(flash.macros,n)?flash.macros[n]:"");say("mMsg","");
+  $("mText").value=drafts[n]??(Object.hasOwn(macros(),n)?macros()[n]:"");say("mMsg","");
 }
 function listMacros(){
-  $("mList").replaceChildren(...CAN_MACRO.filter(n=>Object.hasOwn(flash.macros,n)).map(n=>el("div",{className:"item"},el("b",{textContent:n}),el("span",{textContent:flash.macros[n].replace(/\n/g,"\u00b6").replace(/\t/g," \u2192 ")}),
+  $("mList").replaceChildren(...canMacro().filter(n=>Object.hasOwn(macros(),n)).map(n=>el("div",{className:"item"},el("b",{textContent:n}),el("span",{textContent:macros()[n].replace(/\n/g,"\u00b6").replace(/\t/g," \u2192 ")}),
     el("button",{className:"btn",textContent:"Edit",ariaLabel:"Edit "+n,onclick(){pick(n);$("mText").focus()}}),
-    el("button",{className:"btn quiet",textContent:"Delete",ariaLabel:"Delete "+n+" macro",onclick(){delete flash.macros[n];delete drafts[n];save();if(picked===n)$("mText").value="";say("mMsg",n+" is a normal key again.");log("cfg",n+" macro deleted");listMacros();draw()}}))));
+    el("button",{className:"btn quiet",textContent:"Delete",ariaLabel:"Delete "+n+" macro",onclick(){delete macros()[n];delete drafts[n];save();if(picked===n)$("mText").value="";say("mMsg",n+" is a normal key again.");log("cfg",n+" macro deleted");listMacros();draw()}}))));
 }
 $("mText").oninput=()=>{drafts[picked]=$("mText").value};
-$("mClose").onclick=()=>{picked=null;$("editor").hidden=true;say("mMsg","")};
+const closeEditor=()=>{picked=null;$("editor").hidden=true;say("mMsg","")};$("mClose").onclick=closeEditor;
 $("mSave").onclick=()=>{const n=picked;
-  try{flash.macros={...flash.macros,[n]:clean($("mText").value)}}catch(e){return say("mMsg",e.message,true)}
-  delete drafts[n];saw.saved=n;save();$("mText").value=flash.macros[n];say("mMsg",`Saved. Press ${n} to try it.`);log("cfg",`${n} macro saved, ${flash.macros[n].length} characters`);listMacros();draw()};
+  try{macros()[n]=clean($("mText").value)}catch(e){return say("mMsg",e.message,true)}
+  delete drafts[n];saw.saved=n;save();$("mText").value=macros()[n];say("mMsg",`Saved. Press ${n} to try it.${native()?"":" It only works on this page; your real keyboard is unchanged."}`);log("cfg",`${n} macro saved, ${macros()[n].length} characters`);listMacros();draw()};
 // Fingerprints stay in memory only: nothing here is written to browser storage.
 const prints=new Map();let enroll=null,misses=0,lockUntil=0,ringTimer=0;
 ["Right thumb","Right index","Left thumb","Left index","Someone else"].forEach(f=>$("fFinger").append(el("option",{value:f,textContent:f})));
@@ -557,22 +612,38 @@ function legend(n){ // [extra class, markup]
   if(/^(Up|Down|Left|Right|Menu)$/.test(n))return["icon",svg(n)];
   if(/^[A-Z]$/.test(n))return[/[FJ]/.test(n)?"home":"",leg(n)];
   if(i[2]&&i[3]&&i[2]!==i[3])return["two",leg(i[3])+leg(i[2],"low")];
+  if(!native()&&/Alt|Gui/.test(n))return["word",leg(/Gui/.test(n)?"Win":"Alt")+(/Gui/.test(n)?svg("Cmd"):svg("Opt"))];
   if(n==="LAlt_Cmd")return["word",leg("Alt")+svg("Cmd")];
   if(n==="RAlt_Opt")return["word",leg("Alt")+svg("Opt")];
   const ic=/Shift$/.test(n)?"Shift":SVG[n]?n:"";
   return["word",leg(i[0]==="Caps"?"Caps Lock":i[0])+(ic?svg(ic):"")];
 }
+const SMALL={Backspace:"Bksp","Caps Lock":"Caps",Enter:"Ent",Shift:"Shft"};
+function legendOther(k){
+  if(k.label)return["word",`<span class="leg">${esc(k.label)}</span>`];
+  if(!k.kind)return["",""];
+  if(k.combo||k.shift){const i=info(k.kind);return["word",`<span class="leg">${esc(k.shift?i[3]||i[0]:k.combo.map(c=>c[0]).join("")+"+"+i[0])}</span>`]}
+  const[c,h]=legend(k.kind);return[c,k.w<1.3?h.replace(/>(Backspace|Caps Lock|Enter|Shift)</,(_,t)=>`>${SMALL[t]}<`):h];
+}
+function buildKeys(){
+document.querySelectorAll("#kb .key,#leds i").forEach(e=>e.remove());
+for(const o of[byName,byCode])for(const n in o)delete o[n];
+const{bw,bh}=board,other=!native();$("case").style.setProperty("--bw",bw);$("case").style.setProperty("--bh",bh);
 KEYS.forEach((k,idx)=>{
-  byName[k.name]=k;const i=info(k.name);if(i[1])byCode[i[1]]=k.name;
-  const w=W[k.name]||1,b=document.createElement("button"),[cls,html]=legend(k.name);k.w=w;
-  b.className=`key ${/^(Esc|Enter)$/.test(k.name)?"accent":ALPHA.test(k.name)?"":"mod"} ${cls}`;b.tabIndex=idx?-1:0;b.dataset.key=k.name;
-  k.holds=/Fn$/.test(k.name)||MOD.test(sent(k.name));
-  b.setAttribute("aria-label",k.name.replace("_"," / "));b.title=`${k.name}: row ${k.row}, col ${k.col}, LED SW${k.sw} CS${k.cs}`;
-  b.style.cssText=`left:${(k.x-w/2)/18.25*100}%;top:${(k.y-.5)/6.5*100}%;width:${w/18.25*100}%;height:${100/6.5}%`;
-  b.innerHTML=`<span class="cap"><span class="top">${html}</span></span>`;k.el=b;$("kb").append(b);
+  k.latch=false;byName[k.name]=k;const i=other?k.kind?info(k.kind):["",""]:info(k.name);if(i[1]&&!k.combo&&!k.shift)byCode[i[1]]??=k.name;
+  const w=other?k.w:W[k.name]||1,h=other?k.h:1,b=document.createElement("button"),[cls,html]=other?legendOther(k):legend(k.name),id=other?k.kind||"":k.name;k.w=w;
+  b.className=`key ${/^(Esc|Enter)$/.test(id)?"accent":(other?k.color==="alpha":ALPHA.test(id))?"":"mod"} ${cls} ${k.knob?"knob":""}`;b.tabIndex=idx?-1:0;b.dataset.key=k.name;
+  k.holds=other?!!k.mo||(!!id&&!k.combo&&MOD.test(sent(id))):/Fn$/.test(k.name)||MOD.test(sent(k.name));
+  b.setAttribute("aria-label",k.knob?"Knob":other?`${k.label||(id?info(id)[0]||id:k.name)}`:k.name.replace("_"," / "));b.title=`${k.name}: row ${k.row}, col ${k.col}${other?"":`, LED SW${k.sw} CS${k.cs}`}`;
+  const px=k.px??k.x-w/2,py=k.py??k.y-.5,turn=k.r?`rotate:${k.r}deg;transform-origin:calc(var(--u)*${k.rx-px}) calc(var(--u)*${k.ry-py});`:"";
+  b.style.cssText=`left:${px/bw*100}%;top:${py/bh*100}%;width:${w/bw*100}%;height:${h/bh*100}%;${turn}`;
+  let more="";
+  if(k.extra){const e=k.extra,at=(t,r,bt,l)=>`left:calc(var(--u)*${e.x+l-.035});top:calc(var(--u)*${e.y+t-.035});width:calc(var(--u)*${e.w-l-r});height:calc(var(--u)*${e.h-t-bt})`;
+    more=`<span class="side2" style="${at(.035,.035,.05,.035)}"></span>`+(e.w>w&&e.h===h&&h===1?"":`<span class="top2" style="${at(.07,.13,.22,.13)}"></span>`)} // a stepped key's low part has no top
+  b.innerHTML=`<span class="cap">${more}<span class="top">${html}</span></span>`;k.el=b;$("kb").append(b);
   // No two LEDs look quite the same. The spread is fixed per key so it doesn't flicker.
   const vary=(idx*7919%97)/97,led=document.createElement("i"),lw=Math.min(w,2.4)*.98;
-  led.style.cssText=`left:${(k.x-lw/2)/18.25*100}%;top:${(k.y-.49)/6.5*100}%;width:${lw/18.25*100}%;height:${98/6.5}%;--o:${k.glow=+(.42+vary*.36).toFixed(2)}`;
+  led.style.cssText=`left:${(k.x-lw/2)/bw*100}%;top:${(k.y-h*.49)/bh*100}%;width:${lw/bw*100}%;height:${h*98/bh}%;${k.r?`rotate:${k.r}deg;`:""}--o:${k.glow=+(.42+vary*.36).toFixed(2)}`;
   k.led=led;$("leds").append(led);
   const hold=()=>{k.latch=!k.latch;k.latch?press(k.name):release(k.name);draw()};
   const start=()=>{engaged=true;if(!fn()&&!modHeld())pick(k.name);press(k.name)};
@@ -585,15 +656,23 @@ KEYS.forEach((k,idx)=>{
   b.addEventListener("keydown",e=>{
     const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
     if(dir){e.preventDefault();e.stopPropagation();
-      const to=KEYS.filter(o=>dir[0]?o.row===k.row&&(o.x-k.x)*dir[0]>0:(o.row-k.row)===dir[1]).sort((a,c)=>Math.abs(a.x-k.x)-Math.abs(c.x-k.x))[0];
+      const far=o=>dir[0]?Math.abs(o.x-k.x)+4*Math.abs(o.y-k.y):Math.abs(o.x-k.x)+2*Math.abs(o.y-k.y);
+      const to=KEYS.filter(o=>dir[0]?(o.x-k.x)*dir[0]>.2&&Math.abs(o.y-k.y)<.6:(o.y-k.y)*dir[1]>.6).sort((a,c)=>far(a)-far(c))[0];
       if(to){b.tabIndex=-1;to.el.tabIndex=0;to.el.focus()}}
     else if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();if(!e.repeat)k.holds?hold():start()}
   });
   b.addEventListener("keyup",e=>{if(e.key==="Enter"||e.key===" "){e.stopPropagation();if(!k.holds)up()}});
   b.addEventListener("blur",()=>{if(!k.latch&&down.has(k.name)&&!k.holds)release(k.name)});
 });
-for(let i=0;i<17;i++)$("cols").insertAdjacentHTML("beforeend",`<i>${i}</i>`);
-for(let i=0;i<6;i++)$("rows").insertAdjacentHTML("beforeend",`<i>${i}</i>`);
+for(const[id,what,n]of[["cols","Column outputs, COL",board.cols],["rows","Row inputs, ROW",board.rows]]){
+  $(id+"T").textContent=`${what}0 to ${what.slice(-3)}${n-1}`;$(id).innerHTML=Array.from({length:n},(_,i)=>`<i>${i}</i>`).join("")}
+document.body.classList.toggle("other",other);
+// On the KB84 he naps on the Up key. Other keyboards have no spare room, so he sits on top of the case.
+(other?$("case"):$("kb")).append($("guy"),$("poke"));
+$("guy").style.cssText=other?"left:auto;right:6px;top:auto;bottom:100%":"";$("poke").style.cssText=other?"left:auto;right:58px;top:auto;bottom:100%;width:72px;height:52px":"";
+$("mHelp").textContent=other&&!canMacro().length?"This keyboard has no F keys or Home and End keys here to put a macro on.":other?"Click an F key, or one like Home or PgUp, to give it some text. Press the key alone to type it.":"Click F1\u2013F12, Menu, or anything from Ins to PgDn to give that key some text. Press the key alone to type it. With Fn, Shift, Ctrl or Alt held, you get the normal key.";
+$("bOpen").textContent="Keyboard: "+board.name;
+}
 const unlatch=()=>{KEYS.forEach(k=>k.latch=false);releaseAll();draw()};
 addEventListener("keydown",e=>{
   // Leave Command shortcuts and form controls to the browser.
@@ -618,29 +697,95 @@ const goIdle=()=>{if(state!=="active")return;state="idle";log("led","45 s withou
 $("idle").onclick=()=>{unlatch();goIdle()};
 $("sleep").onclick=()=>{if(state==="sleep")return;unlatch();state="sleep";log("pwr","deep sleep, all columns held high so any key can wake it");draw()};
 $("power").onclick=()=>{unlatch();$("log").textContent="";startup()};
-listMacros();canAdd();requestAnimationFrame(fxDraw);
+// ---- choosing a keyboard
+let loading=0;
+function useBoard(b,say_=""){
+  if(tour)tourStop();unlatch();queue=[];board=b;KEYS=b.keys;hits.length=0;for(const n in drafts)delete drafts[n];closeEditor();
+  buildKeys();listMacros();startup();guyDraw();
+  $("bNote").textContent=native()?"":b.real?`${b.name}, with the labels read from your keyboard.`:b.guessed?`${b.name}. VIA doesn't say what's printed on the keys, so these labels are a guess. Plug the keyboard in and click Find my keyboard to get the real ones.`:`${b.name}. VIA doesn't say what's printed on the keys, so they're blank until you plug it in and click Find my keyboard.`;
+  say("bMsg",say_);showOptions();
+}
+function showOptions(){ // for layouts with choices, such as ANSI or ISO Enter
+  const L=native()?[]:board.def.layouts.labels||[];
+  $("bOpts").replaceChildren(...L.map((l,g)=>{const[name,...names]=Array.isArray(l)?l:[l,"No","Yes"];
+    if(!board.def.layouts.optionKeys?.[g])return"";
+    const s=el("select",{onchange(e){const c=[...board.choice];c[g]=+e.target.value;const from=board;useBoard(makeBoard(from.def,from.id,from.codes,from.proto,c));remember()}},...names.map((t,i)=>el("option",{value:i,textContent:t})));
+    s.value=board.choice[g]??0;return el("label",{},name+" ",s)}));
+}
+function makeBoard(def,id,codes,proto,choice=[]){return Object.assign(nameKeys(parseBoard(def,choice),codes,proto),{def,id,codes,proto,choice})}
+// Kept in the browser, so the same keyboard comes back next time without internet.
+function remember(){flash.board=native()?null:{id:board.id,def:board.def,codes:board.codes,proto:board.proto,choice:board.choice};save()}
+async function getLayout(id,first){
+  for(const v of first===2?[2,3]:[3,2]){
+    const r=await fetch(`https://usevia.app/definitions/v${v}/${id}.json`);
+    if(r.ok)try{const d=await r.json();if(d.layouts?.keys)return{name:d.name,matrix:d.matrix,layouts:d.layouts}}catch{} // not there: the site answers with a web page
+  }
+  return null;
+}
+const offline="Couldn't reach usevia.app. Check your internet and try again.";
+async function pickByName([name,id,v]){
+  const mine=++loading;say("bMsg",`Loading ${name}...`);
+  try{const def=await getLayout(id,v);if(mine!==loading)return;if(!def)return say("bMsg",`VIA's site has no layout for ${name} right now.`,true);
+    useBoard(makeBoard(def,id),`Switched to ${name}.`);remember()}
+  catch{if(mine===loading)say("bMsg",offline,true)}
+}
+async function useDevice(dev){
+  const mine=++loading,id=dev.vendorId*65536+dev.productId,name=dev.productName||"your keyboard";
+  say("bMsg",`Found ${name}. Reading its layout...`);
+  let proto=0,codes=null,bits=0;
+  try{
+    try{if(!dev.opened)await dev.open();proto=await readProtocol(dev)}catch{}
+    const def=await getLayout(id,proto&&proto<11?2:3);if(mine!==loading)return;
+    if(!def)return say("bMsg",`Found ${name}, but VIA's collection doesn't have its layout.`,true);
+    if(proto)try{if(def.layouts.labels?.length)bits=await readOptions(dev)}catch{}
+    if(proto)try{codes=await readKeymap(dev,proto,def.matrix.rows,def.matrix.cols)}catch{codes=null}
+    if(mine!==loading)return;
+    useBoard(makeBoard(def,id,codes,proto,unpackOptions(bits,def)),codes?`Connected to ${name}.`:`Found ${name}, but couldn't read its key labels. Close VIA if it's open, then try again.`);remember();
+  }catch{if(mine===loading)say("bMsg",offline,true)}
+  finally{dev.close?.().catch?.(()=>{})}
+}
+const hid=navigator.hid;
+$("bOpen").onclick=()=>{const o=$("board").hidden;$("board").hidden=!o;$("bOpen").setAttribute("aria-expanded",o)};
+$("bHome").onclick=()=>{loading++;useBoard(KB84,"Back to the KB84.");remember()};
+if(!hid){$("bFindIt").disabled=true;say("bMsg","This browser can't talk to keyboards, so use Chrome or Edge for that. Looking one up by name works here.")}
+$("bFindIt").onclick=async()=>{try{const d=(await hid.requestDevice({filters:[VIA_USAGE]})).find(isVia);if(d)useDevice(d);else say("bMsg","No keyboard picked. If yours wasn't in the list, its firmware doesn't support VIA.")}catch{say("bMsg","The browser wouldn't open the keyboard list.",true)}};
+$("bSearch").oninput=()=>{
+  const words=$("bSearch").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const found=words.length?VIA.filter(v=>words.every(w=>v[0].toLowerCase().includes(w))):[];
+  // Closest first: whole words beat parts of words, then shorter names.
+  const parts=new Map(found.map(v=>[v,words.filter(w=>!v[0].toLowerCase().split(/[\s_()-]+/).includes(w)).length]));
+  found.sort((a,b)=>parts.get(a)-parts.get(b)||a[0].length-b[0].length);
+  $("bList").replaceChildren(...found.slice(0,40).map(v=>el("li",{},el("button",{textContent:v[0],onclick(){pickByName(v)}}))));
+  say("bMsg",words.length?found.length>40?`${found.length} matches. Showing the first 40, so type a bit more.`:found.length?`${found.length} match${found.length>1?"es":""}.`:"No match. Try fewer letters.":"");
+};
+$("bSearch").onkeydown=e=>{if(e.key==="Enter")$("bList").querySelector("button")?.click()};
+// Once you've allowed a keyboard, plugging it in switches to it by itself.
+hid?.addEventListener("connect",e=>{if(isVia(e.device))useDevice(e.device)});
+hid?.addEventListener("disconnect",e=>{if(isVia(e.device))log("usb",`${e.device.productName||"keyboard"} unplugged`)});
+buildKeys();listMacros();canAdd();requestAnimationFrame(fxDraw);
 setInterval(()=>{if(state==="active"&&!tour&&!down.size&&Date.now()-lastKey>=45000)goIdle()},500);
 setInterval(()=>{if(state!=="active"||!flash.auto||!flash.on)return;const t=target(),v=Math.abs(t-lux)<1?t:lux+(t-lux)*.5;if(v!==lux){lux=v;log("als",`room is ${env.room==="day"?"daylight":env.room}, backlight moving to ${Math.round(v)}%`);draw()}},5000);
 // ---- the tutorial: the Tutorial button wakes him up, then he comes down and shows you around
-// Each step: at = what he points at, say = his line, goal = what you have to do (no goal: just press Next).
-const hasMacro=n=>Object.hasOwn(flash.macros,n),keyEl=n=>byName[n].el;
+// Each step: at = what he points at, show = what stays lit (just "at" if left out), say = his line, goal = what you have to do (no goal: just press Next).
+const hasMacro=n=>!!byName[n]&&Object.hasOwn(macros(),n),keyEl=n=>byName[n].el;
 const TOUR=[
   {say:"Huh? Oh. Hi. I live on this keyboard, mostly asleep. Want me to show you how it works?",next:"Show me",end:"Go back to sleep"},
-  {at:()=>keyEl("G"),say:"Press a few keys. Use your own keyboard, or click the ones up there.",goal:()=>saw.keys>=5},
+  {at:()=>(byName.G||KEYS[KEYS.length>>1]).el,say:"Press a few keys. Use your own keyboard, or click the ones up there.",show:()=>[$("case"),$("typed")],goal:()=>saw.keys>=5},
   {at:()=>$("typed"),say:"Everything you press ends up here. It's what your computer would get."},
-  {id:"fn",at:()=>keyEl("LFn"),say:"Now click Fn. It stays down until you click it again.",goal:fn},
-  {at:()=>keyEl("Space"),enter(){tour.lit=flash.on},say:()=>flash.on?"See the little screen? It changed. Now press Space.":"See the little screen? It changed. It's dark in here though. Press Space.",goal:()=>flash.on!==tour.lit,needs:"fn"},
-  {at:()=>keyEl("Space"),enter(){tour.lit=flash.on},when:()=>!flash.on,say:"Hey! Who turned the lights off? Press Space again. Please.",goal:()=>flash.on,needs:"fn"},
+  {id:"fn",when:native,at:()=>keyEl("LFn"),say:"Now click Fn. It stays down until you click it again.",show:()=>[keyEl("LFn"),$("oled")],goal:fn},
+  {at:()=>keyEl("Space"),when:fn,enter(){tour.lit=flash.on},say:()=>flash.on?"See the little screen? It changed. Now press Space.":"See the little screen? It changed. It's dark in here though. Press Space.",show:()=>[keyEl("Space"),keyEl("LFn"),$("oled")],goal:()=>flash.on!==tour.lit,needs:fn,back:"fn"},
+  {at:()=>keyEl("Space"),enter(){tour.lit=flash.on},when:()=>!flash.on&&fn(),say:"Hey! Who turned the lights off? Press Space again. Please.",show:()=>[$("case")],goal:()=>flash.on,needs:fn,back:"fn"},
   {at:()=>keyEl("LFn"),when:fn,say:"Much better. Click Fn again to let it go.",goal:()=>!fn(),leave:()=>unlatch()},
-  {at:()=>$("fx"),enter(){tour.fx=flash.fx},say:"Every key has its own light. Pick an effect up here. I like Wave.",goal:()=>flash.fx!==tour.fx,wait:2600},
-  {at:()=>keyEl(tour.first),when:()=>tour.first=hasMacro("F3")?"F3":CAN_MACRO.find(hasMacro),say:()=>`This one's my favorite. Click ${tour.first}.`,goal:()=>saw.macro===tour.first&&(tour.did=true),wait:1800},
-  {at:()=>keyEl(tour.empty),when:()=>tour.empty=["F5",...CAN_MACRO].find(n=>!hasMacro(n)),say:()=>`${tour.did?"One key typed all that. It's called a macro. Let's make yours":"A key can type a whole message for you. Let's make one"}. Click ${tour.empty}.`,
+  {at:()=>$("fx"),enter(){tour.fx=flash.fx},say:"Every key has its own light. Pick an effect up here. I like Wave.",show:()=>[$("fx").parentElement,$("case")],goal:()=>flash.fx!==tour.fx,wait:2600},
+  {at:()=>keyEl(tour.first),when:()=>tour.first=hasMacro("F3")?"F3":CAN_MACRO.find(hasMacro),say:()=>`This one's my favorite. Click ${tour.first}.`,show:()=>[keyEl(tour.first),$("typed")],goal:()=>saw.macro===tour.first&&(tour.did=true),wait:1800},
+  {id:"pick",at:()=>keyEl(tour.empty),when:()=>tour.empty=["F5",...CAN_MACRO].find(n=>byName[n]&&!hasMacro(n)),say:()=>`${tour.did?"One key typed all that. It's called a macro. Let's make yours":"A key can type a whole message for you. Let's make one"}. Click ${tour.empty}.`,
     goal:()=>picked&&picked!==tour.first&&(tour.mine=picked)},
-  {at:()=>$("mText"),when:()=>tour.mine,say:()=>`Write anything you like in the box, then click Save to keyboard.`,goal:()=>saw.saved&&(tour.mine=saw.saved)},
-  {at:()=>keyEl(tour.mine),when:()=>tour.mine&&hasMacro(tour.mine),say:()=>`Moment of truth. Click ${tour.mine}.`,goal:()=>saw.macro===tour.mine,wait:1800},
-  {at:()=>$("sensor"),say:"Last thing. This is the fingerprint sensor. Give it a touch.",goal:()=>saw.touch>0},
-  {at:()=>$("fAdd"),say:()=>prints.size?"Each finger you add can type its own text. You've got that one figured out.":"It doesn't know you yet. Add a finger here, and it can type text for you too."},
-  {say:()=>`That's everything. I'm going back to bed.${flash.guy?" Poke me if you get bored.":""} The Tutorial button's up top if you forget.`,next:"Good night"},
+  {at:()=>$("mText"),when:()=>tour.mine,say:()=>`Write anything you like in the box, then click Save to keyboard.`,show:()=>[$("editor")],goal:()=>saw.saved&&(tour.mine=saw.saved),needs:()=>picked,back:"pick"},
+  {at:()=>keyEl(tour.mine),when:()=>tour.mine&&hasMacro(tour.mine),say:()=>`Moment of truth. Click ${tour.mine}.`,show:()=>[keyEl(tour.mine),$("typed")],goal:()=>saw.macro===tour.mine,wait:1800},
+  {at:()=>$("sensor"),when:native,say:"Last thing. This is the fingerprint sensor. Give it a touch.",goal:()=>saw.touch>0},
+  {at:()=>$("fAdd"),when:native,say:()=>prints.size?"Each finger you add can type its own text. You've got that one figured out.":"It doesn't know you yet. Add a finger here, and it can type text for you too.",show:()=>[$("fAdd").closest("section")]},
+  {at:()=>$("bOpen"),say:"Got a different keyboard? Click this and I'll swap this one for yours. It works with any keyboard VIA supports."},
+  {at:()=>$("tStart"),say:()=>`That's everything. I'm going back to bed.${flash.guy?" Poke me if you get bored.":""} The Tutorial button's up top if you forget.`,next:"Good night"},
 ];
 const val=v=>typeof v==="function"?v():v;
 let byKeys=false; // opened without a mouse, so move focus along with him
@@ -653,14 +798,14 @@ function tourStart(){
 function tourOpen(){
   tour={i:-1,x:null,since:0,shown:0,line:"",mine:"",first:"",empty:""};
   Object.assign(guy,{up:true,energy:5,act:"",fx:[],look:0});
-  $("tour").hidden=false;tourGo(0);if(byKeys)$("tNext").focus();
+  $("tour").hidden=$("tShade").hidden=false;tour.dark=performance.now();tourGo(0);tourAim();if(byKeys)$("tNext").focus();
 }
 function tourGo(i){
   while(i<TOUR.length&&TOUR[i].when&&!TOUR[i].when())i++;
   if(i>=TOUR.length)return tourStop();
   const s=TOUR[i];Object.assign(tour,{i,done:0,since:Date.now(),at:null});
   Object.assign(saw,{keys:0,macro:"",saved:"",touch:0});s.enter?.();
-  tour.at=s.at?.()||null;
+  tour.at=s.at?.()||null;tour.show=s.show?.()||(tour.at?[tour.at]:[]);tour.iris=performance.now();
   $("tNext").textContent=s.next||(s.goal?"Skip this":"Next");$("tEnd").textContent=s.end||"End tutorial";$("tEnd").hidden=i===TOUR.length-1;
   $("tCount").textContent=i?`${i} of ${TOUR.length-1}`:"";
   tour.line=val(s.say);$("tLive").textContent=tour.line;tour.shown=calm.matches?tour.line.length:0;
@@ -683,7 +828,23 @@ function tourPlace(){
   const gap=want-tour.x;tour.walking=Math.abs(gap)>2;
   if(tour.walking){tour.x+=Math.sign(gap)*Math.min(Math.abs(gap),Math.max(12,Math.abs(gap)/6));guy.arm^=1}
   g.style.left=Math.round(tour.x-mid)+"px";
-  const a=$("tArrow");a.hidden=!t||!!tour.done;if(a.hidden)return;
+}
+// Black out the page and leave holes over what matters. Runs every frame so the holes stay put while the page scrolls.
+function tourAim(){
+  if(!tour)return;requestAnimationFrame(tourAim);
+  const now=performance.now(),c=$("tShade"),W=document.documentElement.clientWidth,H=document.documentElement.clientHeight,still=calm.matches;
+  const ease=t=>1-(1-Math.min(1,t))**3,grow=still?0:240*(1-ease((now-tour.iris)/450)),dim=.86*(still?1:ease((now-tour.dark)/400));
+  const holes=tour.show.filter(e=>e.offsetParent&&getComputedStyle(e).visibility!=="hidden").map(e=>{const r=e.getBoundingClientRect(),p=e.classList.contains("key")?1:{oled:2,case:6,tStart:5}[e.id]??10;
+    return[r.left-p,r.top-p,r.width+2*p,r.height+2*p+(e.id==="case"?9:0)].map(Math.round)});
+  const key=[W,H,grow.toFixed(1),dim.toFixed(3),holes].join();
+  if(key!==tour.key){
+    tour.key=key;if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+    const g=c.getContext("2d");g.clearRect(0,0,W,H);g.fillStyle=`rgb(5 9 8/${dim})`;g.fillRect(0,0,W,H);
+    for(const[x,y,w,h]of holes)g.clearRect(x-grow,y-grow,w+2*grow,h+2*grow);
+    // The same holes are cut out of the element itself, so only what's lit can be clicked.
+    c.style.clipPath=`path(evenodd,"M0 0H${W}V${H}H0Z${holes.map(([x,y,w,h])=>`M${x} ${y}h${w}v${h}h${-w}Z`).join("")}")`;
+  }
+  const t=tour.at?.getBoundingClientRect(),a=$("tArrow");a.hidden=!t||!t.width||!!tour.done;if(a.hidden)return;
   if(!a.dataset.drawn){ // a pixel arrow: light, with a dark edge so it shows up on anything
     a.dataset.drawn=1;a.width=9;a.height=11;a.style.cssText="width:27px;height:33px;image-rendering:pixelated";const c=a.getContext("2d");
     const rows=["..KKKKK..","..KWWWK..","..KWWWK..","..KWWWK..","KKKWWWKKK","KWWWWWWWK",".KWWWWWK.","..KWWWK..","...KWK...","....K...."];
@@ -701,17 +862,20 @@ function tourTick(){
   if(tour.done){if(now>=tour.done)tourGo(tour.i+1);return}
   if(now-tour.since<500)return;
   if(s.goal?.()){tour.done=now+(s.wait||900);tour.shown=tour.line.length;if(!guy.act)guyDo("hop","heart")}
-  else if(s.needs==="fn"&&!fn())tourGo(TOUR.findIndex(x=>x.id==="fn"));       // Fn got let go too early
+  else if(s.needs&&!s.needs())tourGo(TOUR.findIndex(x=>x.id===s.back));       // Fn let go too early, or the editor closed
 }
 function tourStop(){
   if(!tour)return;tour=null;
-  $("tour").hidden=$("tArrow").hidden=true;$("tStart").disabled=false;document.body.style.paddingBottom="";unlatch();
+  $("tour").hidden=$("tArrow").hidden=$("tShade").hidden=true;$("tStart").disabled=false;document.body.style.paddingBottom="";unlatch();
   lastKey=Date.now();if(flash.guy)guyDo("hop");guyDraw();
 }
 $("tNext").onclick=()=>{TOUR[tour.i].leave?.();tourGo(tour.i+1)};
-$("tEnd").onclick=tourStop;$("tStart").onclick=e=>{byKeys=!e.detail;tourStart()};
-new ResizeObserver(()=>{lcd();guyDraw()}).observe($("oled"));
-startup();
+$("tEnd").onclick=tourStop;
+$("tShade").onpointerdown=e=>{e.preventDefault();if(!guy.act)guyDo("shake")}; // not there
+$("tStart").onclick=e=>{byKeys=!e.detail;tourStart()};
+new ResizeObserver(()=>{lcd();guyDraw()}).observe($("kb"));
+if(flash.board)try{const b=flash.board;useBoard(makeBoard(b.def,b.id,b.codes,b.proto,b.choice))}catch{flash.board=null;save();useBoard(KB84)}
+else startup();
 </script>
 </body>
 </html>

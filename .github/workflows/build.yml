@@ -8,3 +8,10 @@ jobs:
     uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@603bc3c75759ae59ead26d7e772f91157833a2e8
     with:
       fallback_binary: hex
+  simulator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tests/boards.test.js
+      - name: Check that index.html was rebuilt from the template
+        run: python3 scripts/make_simulator.py && git diff --exit-code simulator/index.html

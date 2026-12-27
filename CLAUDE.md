@@ -25,6 +25,8 @@ ZMK firmware for a custom 84-key nRF52840 keyboard. The owner is an EE student o
 | Install tools and sources (all inside this folder) | `scripts/setup.sh` |
 | Clean build of a ZMK board | `scripts/build.sh nice60//zmk` |
 | Rebuild the browser simulator (a mock-up, not the firmware) | `python3 scripts/make_simulator.py`, then `open simulator/index.html` |
+| Test the simulator's keyboard logic (`simulator/boards.js`) | `node tests/boards.test.js` |
+| Refresh the list of keyboards VIA supports | `python3 scripts/update_via_list.py`, then rebuild the simulator |
 | Use the tools by hand | `source scripts/env.sh`, then `cd workspace` |
 
 - ZMK is pinned in `config/west.yml` (Zephyr 4.1, SDK 0.17.0). `.github/workflows/build.yml` must use the same commit.
