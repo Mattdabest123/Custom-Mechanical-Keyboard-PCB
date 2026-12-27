@@ -14,96 +14,173 @@ const applyTheme=()=>{document.documentElement.dataset.theme=isDark()?"dark":"li
 applyTheme();
 </script>
 <style>
-/* Colors from VIA (github.com/the-via/app): its light and dark palettes, plus its default OLIVIA_DARK key theme. */
-:root{color-scheme:light;--bg:#ebe4e4;--bg2:#fffbfb;--ink:#222;--sub:#414141;--line:#c7c3c3;--panel:#fffbfb;--field:#ebe4e4;--control:#796c6c;--btn:#222;--bad:#a63a47;
---accent:#e8c4b8;--on-accent:#363434;--case:#1d1b1b;--key:#363434;--legend:#e8c4b8}
-:root[data-theme=dark]{color-scheme:dark;--bg:#1d1b1b;--bg2:#222;--ink:#d9d9d9;--sub:#c7c3c3;--line:#414141;--panel:#222;--field:#1d1b1b;--control:#e8c4b8;--btn:#e8c4b8;--bad:#f5b0b7}
+/*FONTS*/
+/* One keyboard, two times of day. Light mode is the board on a desk mat in daylight;
+   dark mode is the same board after hours, when the backlight does the work.
+   --accent-* is for the Esc and Enter keycaps only. */
+:root{
+  color-scheme:light;
+  --desk:#b3c1b3; --well:#c6d1c4; --rule:#7f9284; --ink:#17251f; --ink-soft:#33443b; --bad:#8a1f16;
+  --case:#2b4157; --case-edge:#1b2b3b; --case-lip:#3d566f; --plate:#1c252c; --cast:rgb(23 37 31/.38);
+  --alpha-top:#e2dfd0; --alpha-side:#b0ac9b; --alpha-ink:#26333d;
+  --mod-top:#526979; --mod-side:#3a4c58; --mod-ink:#f1efe3;
+  --accent-top:#e8b23a; --accent-side:#ad7c17; --accent-ink:#2b2008;
+  --leak:#e9efe6; --leak-max:.42;
+  --lcd-paper:#b9c0b1; --lcd-off:#b1b8a9; --lcd-ink:#1c241f; --lcd-frame:#10161a;
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --desk:#17251f; --well:#0f1a15; --rule:#4c6156; --ink:#dfe5d6; --ink-soft:#aebcae; --bad:#f2a48f;
+  --case:#24374a; --case-edge:#131f2b; --case-lip:#334a60; --plate:#0d1317; --cast:rgb(5 10 8/.6);
+  --alpha-top:#c9c6b6; --alpha-side:#8d8a7b; --alpha-ink:#1f2a33;
+  --mod-top:#445967; --mod-side:#293842; --mod-ink:#eae8db;
+  --accent-top:#d39f30; --accent-side:#8c6412; --accent-ink:#221904;
+  --leak:#f3f6ea; --leak-max:.95;
+  --lcd-paper:#a3aa9b; --lcd-off:#9ba293; --lcd-ink:#161d19; --lcd-frame:#070b0d;
+}
 *{box-sizing:border-box}
-html{background:var(--bg2)}
-body{margin:0;min-height:100vh;background:linear-gradient(var(--bg),var(--bg2));color:var(--ink);font:15px/1.45 system-ui,sans-serif}
-main{max-width:1180px;margin:auto;padding:20px 16px 40px}
-h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 8px}
-p{margin:4px 0 14px;color:var(--sub);max-width:75ch}
-.scroll{overflow-x:auto}
-#case{background:var(--case);border:1px solid #414141;border-radius:10px;padding:12px;min-width:860px}
-#kb{position:relative;width:100%;aspect-ratio:18.25/6.5}
-.key{position:absolute;padding:0;border:0;background:none;font:inherit;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
-.key span{position:absolute;inset:2px;border-radius:5px;background:var(--key);color:color-mix(in srgb,var(--legend) calc(var(--glyph,.62)*100%),var(--key));display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1.1;text-align:center;box-shadow:0 0 calc(var(--lit,0)*11px) calc(var(--lit,0)*3px) rgb(255 255 255/calc(var(--lit,0)*.85))}
-.key.accent{--key:#e8c4b8;--legend:#363434}
-.key.down{--key:#e8c4b8;--legend:#363434}.key.accent.down{--key:#fffbfb}
-.key.down span{transform:translateY(1px)}
-.key.latched span{outline:2px solid #fffbfb}
-.key:focus-visible span{outline:2px solid #fff}
-#oled{position:absolute;right:0;top:0;width:15.5%;height:15.4%;background:#cfd4cd;border-radius:3px}
-#oled canvas{width:100%;height:100%;display:block;object-fit:contain;image-rendering:pixelated}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:14px;margin-top:14px}
-section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
-label.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:7px 0}
-input[type=range]{width:130px;accent-color:var(--control)}input[type=checkbox]{accent-color:var(--control);width:17px;height:17px}
-select,.btn{font:inherit;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink)}
-.btn{cursor:pointer;background:transparent;border-color:var(--control);color:var(--btn)}.btn:hover:not(:disabled){background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.btn:disabled{opacity:.5;cursor:default}.btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-:focus-visible{outline:2px solid var(--control);outline-offset:2px}
-#typed{min-height:150px;max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--field)}
-#log{height:225px;overflow:auto;margin:0;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap}
-.mono{font:12px/1.6 ui-monospace,Menlo,monospace}
-.bits{display:flex;gap:2px;margin:3px 0 9px}.bits i{flex:1;text-align:center;font:normal 10px/18px ui-monospace,Menlo,monospace;border-radius:2px;background:var(--line);color:var(--ink)}
-.bits i.on{background:var(--accent);color:var(--on-accent)}
-:root:not([data-theme=dark]) .bits i.on{box-shadow:inset 0 0 0 1px var(--control)}
-dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0}dt{color:var(--sub)}dd{margin:0;text-align:right}
-.key.macro span::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
-.setup{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px 32px}
-.setup h2{font-size:17px;grid-column:1/-1;margin:0}.setup h3{font-size:15px;margin:0 0 4px}.setup p{font-size:14px;margin:0 0 10px}
-.setup>div{min-width:0}
-textarea,input[type=text],input[type=password]{font:14px/1.4 ui-monospace,Menlo,monospace;width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink)}
-textarea{resize:vertical;min-height:70px;margin-top:4px}
-.item{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0}
-.item b{flex:none;min-width:48px}#fList b{flex:1}.item code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:13px ui-monospace,Menlo,monospace}
-.item input{flex:1 0 100%;order:1}.msg{min-height:21px;font-size:14px;margin:6px 0 2px}.msg.bad{color:var(--bad)}
-.touch{display:flex;align-items:center;gap:14px;margin-bottom:8px}
-#sensor{flex:none;width:76px;height:76px;border-radius:50%;border:6px solid #707070;background:#363434;color:#e8c4b8;font:13px system-ui,sans-serif;cursor:pointer}
-#sensor.wait{border-color:#e8c4b8}#sensor.ok{border-color:#2ea05a}#sensor.no{border-color:#d15e5e}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.45 "National Park",sans-serif}
+main{max-width:1212px;margin:auto;padding:26px 16px 56px}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+h1{font:400 clamp(27px,4.4vw,42px)/1 "Dela Gothic One","National Park",sans-serif;margin:0;letter-spacing:-.01em}
+h2{font-size:20px;font-weight:700;line-height:1.2;margin:0 0 6px}
+p{margin:0 0 12px;color:var(--ink-soft);max-width:58ch}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.intro{margin:10px 0 20px;color:var(--ink)}
+
+/* ---- the case */
+.scroll{overflow-x:auto;padding:0 0 26px;margin:0 -16px;padding-inline:16px}
+#case{min-width:800px;background:var(--case);border-radius:7px;padding:19px 20px 22px;
+  box-shadow:inset 0 2px 0 var(--case-lip),0 9px 0 var(--case-edge),0 18px 16px -4px var(--cast)}
+#plate{position:relative;background:var(--plate);border-radius:3px;padding:7px;overflow:hidden;
+  box-shadow:0 0 0 2px var(--case-edge),0 3px 0 1px var(--case-lip)}
+#kb{position:relative;width:100%;aspect-ratio:18.25/6.5;container-type:inline-size}
+#kb>*{--u:calc(100cqw/18.25)}
+
+/* Backlight: one patch per LED on the plate, seen only through the gaps. */
+#leds{position:absolute;inset:0;filter:blur(calc(var(--u)*.085));opacity:calc(var(--lit,0)*var(--leak-max));transition:opacity .25s}
+#leds i{position:absolute;background:var(--leak);border-radius:30%;opacity:var(--o)}
+#leds i.on{opacity:1;scale:1.09 1.14}
+
+/* ---- keycaps: a darker body with a smaller, lighter top set toward the back */
+.key{--top:var(--alpha-top);--side:var(--alpha-side);--leg:var(--alpha-ink);
+  position:absolute;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.key.mod{--top:var(--mod-top);--side:var(--mod-side);--leg:var(--mod-ink)}
+.key.accent{--top:var(--accent-top);--side:var(--accent-side);--leg:var(--accent-ink)}
+.cap{position:absolute;inset:calc(var(--u)*.035) calc(var(--u)*.035) calc(var(--u)*.05);background:var(--side);border-radius:calc(var(--u)*.07);
+  transition:transform .15s cubic-bezier(.3,.9,.4,1),filter .15s}
+.top{position:absolute;inset:calc(var(--u)*.035) calc(var(--u)*.095) calc(var(--u)*.17);background:var(--top);color:var(--leg);border-radius:calc(var(--u)*.085);
+  font:calc(var(--u)*.27)/1 "Routed Gothic","National Park",sans-serif;-webkit-text-stroke:.022em currentColor;text-align:left;transition:bottom .15s cubic-bezier(.3,.9,.4,1)}
+.key.down .cap{transform:translateY(calc(var(--u)*.065)) scale(.975);filter:brightness(.86);transition-duration:.035s}
+.key.down .top{bottom:calc(var(--u)*.1);transition-duration:.035s}
+.key:focus-visible{outline:none}
+.key:focus-visible .cap{outline:2px solid #fff;outline-offset:1px;box-shadow:0 0 0 5px #10161a;z-index:1}
+.key:focus-visible{z-index:2}
+.leg{position:absolute;left:calc(var(--u)*.085);top:calc(var(--u)*.075);white-space:nowrap}
+.two .leg{font-size:calc(var(--u)*.235);top:calc(var(--u)*.06)}
+.two .low{top:auto;bottom:calc(var(--u)*.055)}
+.word .leg{font-size:calc(var(--u)*.2)}
+.word .low{font-size:calc(var(--u)*.17)}
+.key svg{position:absolute;left:calc(var(--u)*.085);bottom:calc(var(--u)*.08);width:calc(var(--u)*.25);height:calc(var(--u)*.25);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.key.icon svg{bottom:auto;top:calc(var(--u)*.09);width:calc(var(--u)*.29);height:calc(var(--u)*.29)}
+.home::after{content:"";position:absolute;left:36%;right:36%;bottom:calc(var(--u)*.07);height:max(1px,calc(var(--u)*.025));background:var(--side)}
+/* a small notch of legend color marks keys that hold a macro */
+.key.macro .top::before{content:"";position:absolute;right:calc(var(--u)*.09);bottom:calc(var(--u)*.09);width:calc(var(--u)*.11);height:calc(var(--u)*.11);background:var(--leg)}
+
+/* ---- status display */
+#oled{position:absolute;right:0;top:0;width:calc(var(--u)*3);height:calc(var(--u)*1.32);display:flex;align-items:center;justify-content:center;background:var(--lcd-frame);border-radius:2px}
+#lcd{display:block;background:var(--lcd-paper)}
+
+/* ---- what came out the other end */
+.out{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:baseline;margin-bottom:40px}
+.out h2{margin:0}
+#hid{color:var(--ink-soft);text-align:right}
+#typed{grid-column:1/-1;font-size:21px;line-height:1.4;min-height:88px;max-height:230px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;padding:12px 14px;background:var(--well);border-bottom:3px solid var(--ink)}
+#typed:empty::before{content:"Nothing yet.";color:var(--ink-soft)}
+
+/* ---- controls */
+.btn,select{padding:6px 12px;border:1px solid var(--ink);border-radius:3px;background:transparent;cursor:pointer;white-space:nowrap}
+select{background:var(--well);padding-inline:8px}
+.btn:hover:not(:disabled){background:var(--ink);color:var(--desk)}
+.btn:active:not(:disabled){translate:0 1px}
+.btn:disabled{opacity:.55;cursor:default}
+.btn[hidden]{display:none}
+.quiet{border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding-inline:6px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+label.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}
+input[type=range]{width:130px}input[type=range],input[type=checkbox]{accent-color:var(--ink)}input[type=checkbox]{width:18px;height:18px;flex:none}
+textarea,input[type=text],input[type=password]{width:100%;padding:8px 10px;border:1px solid var(--ink-soft);border-radius:3px;background:var(--well)}
+textarea{display:block;resize:vertical;min-height:84px;font-size:18px}
+.msg{font-size:15px;min-height:22px;margin:8px 0 0}.msg.bad{color:var(--bad);font-weight:600}
+
+.setup{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:36px 72px;align-items:start}
+#editor{margin:14px 0 6px;padding-left:16px;border-left:4px solid var(--ink)}
+#editor label{display:block;font-size:18px;font-weight:700;margin-bottom:6px}
+.item{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border-top:1px solid var(--rule);padding:8px 0}
+.item b{flex:none;min-width:52px}#fList b{flex:1 0 100%}
+.item span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item input{flex:1 0 100%}
+.print{font-size:15px}.print h2{font-size:17px}.print p{font-size:15px}
+.touch{display:flex;align-items:center;gap:12px}
+#sensor{flex:none;width:62px;height:62px;border-radius:50%;border:5px solid var(--rule);background:var(--lcd-frame);color:#eceadd;font-size:14px;padding:0;cursor:pointer}
+#sensor.wait{border-color:#5b8fd0}#sensor.ok{border-color:#3f9a5b}#sensor.no{border-color:#cf4a35}
+.touch>div{flex:1;min-width:0}.touch select{width:100%}
+
+.bench{display:grid;grid-template-columns:270px minmax(0,1fr);gap:32px 72px;margin-top:52px;padding-top:26px;border-top:3px solid var(--ink);font-size:15px}
+.bits{display:flex;gap:2px;margin:3px 0 12px}.bits i{flex:1;text-align:center;font-style:normal;font-size:12px;line-height:20px;background:var(--well);color:var(--ink-soft)}
+.bits i.on{background:var(--ink);color:var(--desk)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0 0 24px;max-width:430px}dt{color:var(--ink-soft)}dd{margin:0;font-variant-numeric:tabular-nums}
+#log{height:210px;overflow:auto;margin:0;padding:8px 10px;background:var(--well);font:14px/1.5 "National Park",sans-serif;font-variant-numeric:tabular-nums;white-space:pre-wrap;tab-size:58px}
+@media(max-width:860px){.setup,.bench{grid-template-columns:minmax(0,1fr);gap:36px}.print{max-width:420px}}
+@media(max-width:520px){.out{grid-template-columns:minmax(0,1fr)}#hid{text-align:left;order:1}.out .btns{order:2}}
+@media(prefers-reduced-motion:reduce){*,*::before{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
 <header><h1>KB84 simulator</h1><button class="btn" id="theme"></button></header>
-<p>Click keys or type on your own keyboard. Click either Fn key to hold it down, then press a second key. This imitates the planned behavior; it does not run the real firmware.</p>
-<div class="scroll"><div id="case"><div id="kb"><div id="oled"><canvas id="lcd" width="160" height="68" aria-label="Keyboard screen"></canvas></div></div></div></div>
-<div class="grid">
-<section class="setup"><h2>KB84 Setup</h2>
-<div><h3>Key macros</h3>
-<p>Press the key by itself and the keyboard types your text. Hold Fn, Shift, Ctrl or Alt with it to get the normal key.</p>
-<label class="row">Key <select id="mKey"></select></label>
-<label>Text to type<textarea id="mText" maxlength="200" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
-<div class="btns" style="margin:6px 0 0"><button class="btn" id="mSave">Save to keyboard</button></div>
-<div class="msg" id="mMsg" role="status"></div><div id="mList"></div></div>
-<div><h3>Fingerprint</h3>
-<p>A recognized finger types its own text. This is a demo, so don't enter a real password.</p>
-<div class="touch"><button id="sensor">Touch</button><div style="flex:1;min-width:0"><label class="row" style="margin:0">Finger <select id="fFinger"></select></label><div class="btns" style="margin-top:7px"><button class="btn" id="fAdd">Add this finger</button></div></div></div>
-<label class="row">Only type while Fn is held <input type="checkbox" id="fFn"></label>
-<div class="msg" id="fMsg" role="status"></div><div id="fList"></div></div>
-<div><h3>What the computer receives</h3>
+<p class="intro">Click a key, or just type. Click Fn to hold it. Firmware's still in progress.</p>
+<div class="scroll"><div id="case"><div id="plate"><div id="kb"><div id="leds" aria-hidden="true"></div><div id="oled"><canvas id="lcd" role="img"></canvas></div></div></div></div></div>
+
+<section class="out">
+<h2>What the computer receives</h2><div id="hid">No keys held</div>
 <div id="typed" aria-live="polite"></div>
-<div class="mono" id="hid" style="margin-top:8px">No keys held</div>
 <div class="btns"><button class="btn" id="clear">Clear text</button><button class="btn" id="pair">Pair a computer to this slot</button></div>
-</div>
 </section>
-<section><h2>Change the conditions</h2>
-<label class="row">Battery <span><output id="voltO"></output> <input type="range" id="volt" min="3.3" max="4.1" step="0.01"></span></label>
+
+<div class="setup">
+<section><h2>Macros</h2>
+<p>Click F1–F12, Menu, or anything from Ins to PgDn to give that key some text. Press the key alone to type it. With Fn, Shift, Ctrl or Alt held, you get the normal key.</p>
+<div id="editor" hidden><label for="mText" id="mName"></label><textarea id="mText" maxlength="200" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<div class="btns"><button class="btn" id="mSave">Save to keyboard</button><button class="btn quiet" id="mClose">Close</button></div></div>
+<div class="msg" id="mMsg" role="status"></div><div id="mList"></div>
+</section>
+<section class="print"><h2>Fingerprint</h2>
+<p>Each finger types its own text. It's a demo, so no real passwords.</p>
+<div class="touch"><button id="sensor">Touch</button><div><select id="fFinger" aria-label="Finger"></select></div></div>
+<div class="btns"><button class="btn" id="fAdd">Add this finger</button></div>
+<label class="row">Only type while Fn is held <input type="checkbox" id="fFn"></label>
+<div class="msg" id="fMsg" role="status"></div><div id="fList"></div>
+</section>
+</div>
+
+<div class="bench">
+<section><h2>Mess with it</h2>
+<label class="row">Battery <span><output id="voltO"></output> <input type="range" id="volt" min="3.3" max="4.1" step="0.01" aria-label="Battery voltage"></span></label>
 <label class="row">Charging <input type="checkbox" id="chg"></label>
 <label class="row">Room light <select id="room"><option value="dark">Dark</option><option value="indoor">Indoor</option><option value="day">Daylight</option></select></label>
 <label class="row">Screen plugged in <input type="checkbox" id="scr"></label>
 <label class="row">LED driver answers <input type="checkbox" id="drv"></label>
 <label class="row">Use my real keyboard <input type="checkbox" id="real" checked></label>
+<p style="font-size:14px">While you're typing, Tab goes to the KB84. Shift+Tab moves around the page.</p>
 <div class="btns"><button class="btn" id="idle">Skip 45 s idle</button><button class="btn" id="sleep">Deep sleep</button><button class="btn" id="power">Restart keyboard</button></div>
 </section>
 <section><h2>Inside the hardware</h2>
-<div class="mono">74HC595 outputs, COL0 to COL16</div><div class="bits" id="cols"></div>
-<div class="mono">Row inputs, ROW0 to ROW5</div><div class="bits" id="rows"></div>
-<dl class="mono" id="chip"></dl>
-</section>
-<section style="grid-column:1/-1"><h2>Firmware log</h2><pre id="log" tabindex="0"></pre></section>
+<div>Column outputs, COL0 to COL16</div><div class="bits" id="cols"></div>
+<div>Row inputs, ROW0 to ROW5</div><div class="bits" id="rows"></div>
+<dl id="chip"></dl>
+<h2>Firmware log</h2><pre id="log" tabindex="0" aria-label="Firmware log"></pre></section>
 </div>
 </main>
 <script>
@@ -123,8 +200,9 @@ let flash;try{flash={...DEF,...JSON.parse(localStorage.kb84||"{}")}}catch{flash=
 const save=()=>{try{localStorage.kb84=JSON.stringify(flash)}catch{}};
 const env={volt:3.92,chg:false,room:"indoor",scr:true,drv:true};
 const down=new Map();   // key name -> what was sent when it was pressed
+let engaged=false; // true once the KB84 has been used, so Tab can reach the page before that
 let state="active",caps=false,lastKey=Date.now(),boot=Date.now(),lux=15,clearTimer=0,typed="";
-function log(tag,msg){const t=((Date.now()-boot)/1000).toFixed(2).padStart(8);const l=$("log");l.textContent=(l.textContent+`[${t}] ${tag.padEnd(5)} ${msg}\n`).split("\n").slice(-300).join("\n");l.scrollTop=l.scrollHeight}
+function log(tag,msg){const t=((Date.now()-boot)/1000).toFixed(2).padStart(8);const l=$("log");l.textContent=(l.textContent+`${t.trim()}\t${tag}\t${msg}\n`).split("\n").slice(-300).join("\n");l.scrollTop=l.scrollHeight}
 const mode=()=>flash.mode[flash.slot],connected=()=>state!=="sleep"&&flash.paired[flash.slot];
 const pct=()=>Math.round(Math.max(0,Math.min(1,(env.volt-3.3)/.8))*100);
 const fn=()=>down.has("LFn")||down.has("RFn");
@@ -135,7 +213,7 @@ function emit(text,why){
   if(!connected()){log("bt","not connected, text not delivered");return false}
   queue.push(...text);log("macro",`${why}: typing ${text.length} characters`);return true; // never log the text itself
 }
-setInterval(()=>{if(!queue.length)return;if(!connected()){queue=[];return}typed+=queue.shift();draw()},14);
+setInterval(()=>{if(!queue.length)return;if(!connected()){queue=[];return}typed+=queue.shift();hit=Math.max(hit,5+queue.length%5);draw()},14);
 function clean(t){ // a USB/Bluetooth keyboard can only send keys on a US layout
   t=t.replace(/\r\n?/g,"\n").replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\u2014/g,"--").replace(/\u2013/g,"-").replace(/\u2026/g,"...").replace(/\u00a0/g," ");
   const bad=[...t].find(c=>!/[\x20-\x7e\n\t]/.test(c));
@@ -170,7 +248,7 @@ function fnAction(n){
 }
 function press(n){
   if(down.has(n))return;
-  const k=byName[n];lastKey=Date.now();
+  const k=byName[n];lastKey=Date.now();strike(n);
   if(state==="sleep"){boot=Date.now();state="active";caps=false;log("pwr","woken by a key; the chip restarts and reloads its settings")}
   else if(state==="idle"){state="active";log("led","key pressed, backlight back on")}
   log("kscan",`${n} row ${k.row} col ${k.col} pressed`);
@@ -199,24 +277,69 @@ function release(n){
 }
 const releaseAll=()=>[...down.keys()].forEach(release);
 // ---- drawing
+// ---- status display: an 80 x 34 grid of square dots, one bit each, no smoothing
+const LW=80,LH=34;
+const FONT5=[ // 5x7 ASCII, one hex byte per column, lowest bit at the top; starts at space
+"0000000000","00005F0000","0007000700","147F147F14","242A7F2A12","2313086462","3649562050","0008070300","001C224100","0041221C00","2A1C7F1C2A","08083E0808","0080703000","0808080808","0000606000","2010080402",
+"3E5149453E","00427F4000","7249494946","2141494D33","1814127F10","2745454539","3C4A494931","4121110907","3649494936","464949291E","0000140000","0040340000","0008142241","1414141414","0041221408","0201590906",
+"3E415D594E","7C1211127C","7F49494936","3E41414122","7F4141413E","7F49494941","7F09090901","3E41415173","7F0808087F","00417F4100","2040413F01","7F08142241","7F40404040","7F021C027F","7F0408107F","3E4141413E",
+"7F09090906","3E4151215E","7F09192946","2649494932","03017F0103","3F4040403F","1F2040201F","3F4038403F","6314081463","0304780403","6159494D43","007F414141","0204081020","004141417F","0402010204","4040404040",
+"0003070800","2054547840","7F28444438","3844444428","384444287F","3854545418","00087E0902","18A4A49C78","7F08040478","00447D4000","2040403D00","7F10284400","00417F4000","7C04780478","7C08040478","3844444438",
+"FC18242418","18242418FC","7C08040408","4854545424","04043F4424","3C4040207C","1C2040201C","3C4030403C","4428102844","4C9090907C","4464544C44","0008364100","0000770000","0041360800","0201020402"].map(h=>h.match(/../g).map(b=>parseInt(b,16)));
+const ICON={bt:["..#..","..##.","#.#.#",".###.","#.#.#","..##.","..#.."],bolt:["..#.",".##.","####",".##.",".#.."],lock:[".###.","#...#","#...#","#####","##.##","##.##","#####"],
+Up:["..#..",".###.","#####","..#..","..#..","..#..","..#.."],Down:["..#..","..#..","..#..","..#..","#####",".###.","..#.."],Left:["..#....",".##....","#######",".##....","..#...."],Right:["....#..","....##.","#######","....##.","....#.."],Enter:["......#","..#...#",".##...#","#######",".##....","..#...."]};
+const lcdBits=new Uint8Array(LW*LH);
+const dot=(x,y,v=1)=>{if(x>=0&&y>=0&&x<LW&&y<LH)lcdBits[y*LW+x]=v};
+const box=(x,y,w,h,v=1)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)dot(x+i,y+j,v)};
+const text=(t,x,y,v=1,z=1)=>{for(const c of t){(FONT5[c.charCodeAt(0)-32]||FONT5[31]).forEach((col,i)=>{for(let j=0;j<8;j++)if(col>>j&1)box(x+i*z,y+j*z,z,z,v)});x+=6*z}return x};
+const icon=(n,x,y,v=1,z=1)=>ICON[n].forEach((r,j)=>[...r].forEach((c,i)=>{if(c==="#")box(x+i*z,y+j*z,z,z,v)}));
+// Key presses draw ticks on a moving strip. It shows that you typed, never what a macro typed.
+const calm=matchMedia("(prefers-reduced-motion:reduce)");
+const strip=new Array(44).fill(0);let hit=0,lastCap="";
+const strike=n=>{hit=Math.max(hit,4+(byName[n]?.col??0)*7%8);lastCap=n;if(calm.matches){strip.shift();strip.push(hit);hit=0}};
+setInterval(()=>{if(calm.matches||!(hit||strip.some(Boolean)))return;strip.shift();strip.push(hit);hit=0;lcd()},60);
 function lcd(){
-  const c=$("lcd"),g=c.getContext("2d");$("oled").style.visibility=env.scr?"visible":"hidden";
-  g.fillStyle="#cfd4cd";g.fillRect(0,0,160,68);if(state==="sleep")return;
-  g.fillStyle="#14171a";g.textBaseline="top";g.font="bold 15px system-ui,sans-serif";
-  g.fillText("BT "+(flash.slot+1)+(connected()?"":" ..."),6,6);
-  g.textAlign="right";g.fillText(pct()+"%",128,6);g.textAlign="left";
-  g.strokeStyle="#14171a";g.strokeRect(132.5,8.5,20,10);g.fillRect(153,11,2,5);g.fillRect(134,10,17*pct()/100,7);
-  g.font="bold 20px system-ui,sans-serif";g.fillText(mode()==="mac"?"Mac":"Windows",6,26);
-  g.font="bold 12px system-ui,sans-serif";
-  if(caps){g.fillRect(4,50,78,15);g.fillStyle="#cfd4cd";g.fillText("CAPS LOCK",8,52);g.fillStyle="#14171a"}
-  if(env.chg){g.textAlign="right";g.fillText("Charging",155,52);g.textAlign="left"}
+  const c=$("lcd"),holder=$("oled");holder.style.visibility=env.scr?"visible":"hidden";
+  lcdBits.fill(0);
+  const p=pct(),mac=mode()==="mac",on=connected(),f=fn(),y0=11,bottom=caps?24:34;
+  if(state!=="sleep"){
+    // top line: Bluetooth slot, operating system, battery
+    icon("bt",1,1);text(String(flash.slot+1),8,1);if(!on)text("?",14,1);
+    text(mac?"MAC":"WIN",22,1);
+    const ps=p+"%",bx=68;text(ps,bx-1-ps.length*6,1);
+    box(bx,1,10,7);box(bx+1,2,8,5,0);box(bx+10,3,1,3);
+    if(env.chg)icon("bolt",bx+3,2);else box(bx+2,3,Math.round(6*p/100),3);
+    box(0,9,LW,1);
+    if(f){ // Fn held: flip the panel and say what it does
+      box(0,10,LW,bottom-10);
+      if(caps)text("Fn 1-5 slot",7,13,0);
+      else{text("Fn",3,15,0,2);text("1-5 slot",30,13,0);text(mac?"W = win":"M = mac",30,24,0)}
+    }else if(!on){if(caps)text("Not paired",3,13);else{text("Slot "+(flash.slot+1)+" is",3,13);text("not paired",3,23)}}
+    else{
+      const mid=Math.floor((y0+bottom)/2),n=lastCap,z=caps?1:2; // Caps Lock leaves room for small glyphs only
+      if(queue.length)text("Txt",2,mid-3);
+      else if(ICON[n])icon(n,2,mid-Math.floor(ICON[n].length/2)*z,1,z);
+      else if(n){const l=info(n)[0]||"Spc",s=l.split(" ")[0];s.length>2?text(s.slice(0,5),2,mid-3):text(s,2,mid-(z>1?7:3),1,z)}
+      else text("Hi",2,mid-(z>1?7:3),1,z);
+      strip.forEach((h,i)=>{const H=Math.min(h,(bottom-y0)/2-1|0);H?box(35+i,mid-H,1,H*2):dot(35+i,mid)});
+    }
+    if(caps){box(0,24,LW,10);icon("lock",3,25,0);text("CAPS LOCK",14,25,0)}
+  }
+  // Whole device pixels per dot, so every dot is the same size.
+  const r=devicePixelRatio||1,cell=Math.max(1,Math.floor(Math.min((holder.clientWidth-8)*r/LW,(holder.clientHeight-6)*r/LH)));
+  if(c.width!==LW*cell){c.width=LW*cell;c.height=LH*cell}
+  c.style.width=LW*cell/r+"px";c.style.height=LH*cell/r+"px";
+  const g=c.getContext("2d"),cs=getComputedStyle(document.documentElement),col=n=>cs.getPropertyValue(n).trim(),d=cell>2?cell-1:cell;
+  g.fillStyle=col("--lcd-paper");g.fillRect(0,0,c.width,c.height);
+  const ink=col("--lcd-ink"),off=col("--lcd-off");
+  for(let i=0;i<LW*LH;i++){g.fillStyle=lcdBits[i]?ink:off;g.fillRect(i%LW*cell,(i/LW|0)*cell,d,d)}
+  c.setAttribute("aria-label",state==="sleep"?"Keyboard screen, off":`Keyboard screen: Bluetooth slot ${flash.slot+1} ${on?"connected":"not paired"}, ${mac?"Mac":"Windows"}, battery ${p}%${env.chg?" charging":""}${f?", Fn held":""}${caps?", Caps Lock on":""}`);
 }
 function draw(){
   const lv=level();
   // Eased so low percentages are still visible on a monitor.
-  $("kb").style.setProperty("--lit",lv?Math.sqrt(lv/100).toFixed(2):0);
-  $("kb").style.setProperty("--glyph",lv?1:.62);
-  for(const k of KEYS){k.el.classList.toggle("down",down.has(k.name));k.el.classList.toggle("latched",k.latch===true);k.el.classList.toggle("macro",Object.hasOwn(flash.macros,k.name))}
+  $("leds").style.setProperty("--lit",lv?Math.sqrt(lv/100).toFixed(2):0);
+  for(const k of KEYS){const d=down.has(k.name);k.el.classList.toggle("down",d);k.led.classList.toggle("on",d);if(k.holds)k.el.setAttribute("aria-pressed",d);k.el.classList.toggle("macro",Object.hasOwn(flash.macros,k.name))}
   const held=[...down.keys()].map(n=>byName[n]);
   [...$("cols").children].forEach((e,i)=>e.classList.toggle("on",held.length?held.some(k=>k.col===i):true));
   [...$("rows").children].forEach((e,i)=>e.classList.toggle("on",held.some(k=>k.row===i)));
@@ -224,13 +347,14 @@ function draw(){
   const rows=[["Power state",{active:"awake",idle:"idle, backlight off",sleep:"deep sleep, columns held high"}[state]],["Battery",`${env.volt.toFixed(2)} V, ${pct()}%${env.chg?", charging":""}`],["Backlight",env.drv?`${lv}%${flash.auto?", auto":""}${pct()<20&&lv?", low battery":""}`:"driver missing"],["Last key held",last?`${last.name}: LED SW${last.sw} CS${last.cs}`:"none"],["Its PWM register",last?`${hex(pwmReg(last))} = ${hex(pwm)}`:"none"]];
   $("chip").innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("");
   const o=[...down.values()].filter(Boolean);
-  $("hid").textContent=!connected()?(state==="sleep"?"Asleep":"Not connected"):queue.length?"Typing saved text":o.length?"Held: "+o.join(" + "):"No keys held";
+  $("hid").textContent=!connected()?(state==="sleep"?"Asleep":"Not connected"):queue.length?"Typing saved text":o.length?"Held: "+o.join(" + "):fn()?"Fn held":"No keys held";
   $("typed").textContent=typed;$("typed").scrollTop=1e6;
-  $("voltO").textContent=env.volt.toFixed(2)+" V";$("pair").disabled=flash.paired[flash.slot]||state==="sleep";
+  $("voltO").textContent=env.volt.toFixed(2)+" V";$("pair").hidden=flash.paired[flash.slot]||state==="sleep";
   lcd();
 }
 function startup(){
   queue=[];enroll=null;misses=0;lockUntil=0;ring("");say("fMsg","");
+  lastCap="";strip.fill(0);
   boot=Date.now();lastKey=boot;state="active";caps=false;lux=flash.auto?target():flash.level;
   log("boot","KB84 starting, settings loaded");
   log("i2c",env.drv?"LED driver found at 0x50":"LED driver not answering at 0x50, carrying on without backlight");
@@ -238,23 +362,29 @@ function startup(){
   log("bt",`slot ${flash.slot+1}, ${flash.paired[flash.slot]?"connected":"advertising"}`);draw();
 }
 // ---- light and dark mode
-const showTheme=()=>{applyTheme();$("theme").textContent=isDark()?"Light mode":"Dark mode"};
+const showTheme=()=>{applyTheme();$("theme").textContent=isDark()?"Light mode":"Dark mode";if(KEYS[0].el)lcd()};
 $("theme").onclick=()=>{theme=isDark()?"light":"dark";try{localStorage.kb84theme=theme}catch{}showTheme()};
 systemDark.addEventListener("change",showTheme);showTheme();
 // ---- KB84 Setup
 const say=(id,t,bad)=>{$(id).textContent=t;$(id).classList.toggle("bad",!!bad)};
 const el=(tag,props,...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
-["F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12","Insert","Delete","Home","End","PgUp","PgDn","Menu"].forEach(n=>$("mKey").append(el("option",{value:n,textContent:n})));
-function listMacros(){
-  $("mList").replaceChildren(...[...$("mKey").options].map(o=>o.value).filter(n=>Object.hasOwn(flash.macros,n)).map(n=>el("div",{className:"item"},el("b",{textContent:n}),el("code",{textContent:flash.macros[n].replace(/\n/g,"\u21b5").replace(/\t/g,"\u21e5")}),
-    el("button",{className:"btn",textContent:"Edit",ariaLabel:"Edit "+n,onclick(){$("mKey").value=n;showMacro();$("mText").focus()}}),
-    el("button",{className:"btn",textContent:"Delete",ariaLabel:"Delete "+n+" macro",onclick(){delete flash.macros[n];save();showMacro();say("mMsg",n+" is a normal key again.");log("cfg",n+" macro deleted");listMacros();draw()}}))));
+const CAN_MACRO=["F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12","Insert","Delete","Home","End","PgUp","PgDn","Menu"];
+let picked=null;const drafts={}; // unsaved text is kept when you click another key
+function pick(n){
+  if(!CAN_MACRO.includes(n)||picked===n)return;
+  picked=n;$("editor").hidden=false;$("mName").textContent=n+" types";
+  $("mText").value=drafts[n]??(Object.hasOwn(flash.macros,n)?flash.macros[n]:"");say("mMsg","");
 }
-function showMacro(){const n=$("mKey").value;$("mText").value=Object.hasOwn(flash.macros,n)?flash.macros[n]:"";say("mMsg","")}
-$("mKey").onchange=showMacro;$("mKey").value="F3";
-$("mSave").onclick=()=>{const n=$("mKey").value;
+function listMacros(){
+  $("mList").replaceChildren(...CAN_MACRO.filter(n=>Object.hasOwn(flash.macros,n)).map(n=>el("div",{className:"item"},el("b",{textContent:n}),el("span",{textContent:flash.macros[n].replace(/\n/g,"\u00b6").replace(/\t/g," \u2192 ")}),
+    el("button",{className:"btn",textContent:"Edit",ariaLabel:"Edit "+n,onclick(){pick(n);$("mText").focus()}}),
+    el("button",{className:"btn quiet",textContent:"Delete",ariaLabel:"Delete "+n+" macro",onclick(){delete flash.macros[n];delete drafts[n];save();if(picked===n)$("mText").value="";say("mMsg",n+" is a normal key again.");log("cfg",n+" macro deleted");listMacros();draw()}}))));
+}
+$("mText").oninput=()=>{drafts[picked]=$("mText").value};
+$("mClose").onclick=()=>{picked=null;$("editor").hidden=true;say("mMsg","")};
+$("mSave").onclick=()=>{const n=picked;
   try{flash.macros={...flash.macros,[n]:clean($("mText").value)}}catch(e){return say("mMsg",e.message,true)}
-  save();$("mText").value=flash.macros[n];say("mMsg",`Saved. Press ${n} to try it.`);log("cfg",`${n} macro saved, ${flash.macros[n].length} characters`);listMacros();draw()};
+  delete drafts[n];save();$("mText").value=flash.macros[n];say("mMsg",`Saved. Press ${n} to try it.`);log("cfg",`${n} macro saved, ${flash.macros[n].length} characters`);listMacros();draw()};
 // Fingerprints stay in memory only: nothing here is written to browser storage.
 const prints=new Map();let enroll=null,misses=0,lockUntil=0,ringTimer=0;
 ["Right thumb","Right index","Left thumb","Left index","Someone else"].forEach(f=>$("fFinger").append(el("option",{value:f,textContent:f})));
@@ -268,7 +398,7 @@ function listPrints(){
     return el("div",{className:"item"},el("b",{textContent:f}),box,
       el("button",{className:"btn",textContent:"Show",ariaLabel:"Show text for "+f,onclick(e){const h=box.type==="password";box.type=h?"text":"password";e.target.textContent=h?"Hide":"Show"}}),
       el("button",{className:"btn",textContent:"Save",ariaLabel:"Save text for "+f,onclick:store}),
-      el("button",{className:"btn",textContent:"Delete",ariaLabel:"Delete "+f,onclick(){prints.delete(f);say("fMsg",f+" removed.");log("fp",f.toLowerCase()+" removed");listPrints()}}))}));
+      el("button",{className:"btn quiet",textContent:"Delete",ariaLabel:"Delete "+f,onclick(){prints.delete(f);say("fMsg",f+" removed.");log("fp",f.toLowerCase()+" removed");listPrints()}}))}));
 }
 const canAdd=()=>{$("fAdd").disabled=$("fFinger").value==="Someone else"};
 $("fFinger").onchange=canAdd;
@@ -295,25 +425,62 @@ $("sensor").onclick=()=>{
 };
 $("fFn").checked=flash.needFn;$("fFn").onchange=e=>{flash.needFn=e.target.checked;save();log("cfg",`fingerprint ${flash.needFn?"needs Fn held":"works without Fn"}`)};
 // ---- build the page
-for(const k of KEYS){
+const SVG={ // drawn on a 16 x 16 grid
+  Backspace:"M14 8H2M6 4 2 8l4 4",Tab:"M2 8h9M8 5l3 3-3 3M14 4v8",Enter:"M14 3v6H3M7 5 3 9l4 4",Shift:"M8 2 2 8h3v6h6V8h3z",
+  Up:"M8 14V2M4 6l4-4 4 4",Down:"M8 2v12M4 10l4 4 4-4",Left:"M14 8H2M6 4 2 8l4 4",Right:"M2 8h12M10 4l4 4-4 4",
+  Menu:"M2 2h12v12H2zM5 6h6M5 10h6",Cmd:"M6 6V4a2 2 0 1 0-2 2h8a2 2 0 1 0-2-2v8a2 2 0 1 0 2-2H4a2 2 0 1 0 2 2z",Opt:"M2 3h4l5 10h3M10 3h4"};
+const svg=n=>`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${SVG[n]}"/></svg>`;
+const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const ALPHA=/^([A-Z]|\d|Grave|Minus|Equal|LBracket|RBracket|Backslash|Semicolon|Quote|Comma|Period|Slash|Space|F[1-4]|F9|F1[0-2])$/;
+function legend(n){ // [extra class, markup]
+  const i=info(n),leg=(t,c="")=>`<span class="leg ${c}">${esc(t)}</span>`;
+  if(n==="Space")return["",""];
+  if(/^(Up|Down|Left|Right|Menu)$/.test(n))return["icon",svg(n)];
+  if(/^[A-Z]$/.test(n))return[/[FJ]/.test(n)?"home":"",leg(n)];
+  if(i[2]&&i[3]&&i[2]!==i[3])return["two",leg(i[3])+leg(i[2],"low")];
+  if(n==="LAlt_Cmd")return["word",leg("Alt")+svg("Cmd")];
+  if(n==="RAlt_Opt")return["word",leg("Alt")+svg("Opt")];
+  const ic=/Shift$/.test(n)?"Shift":SVG[n]?n:"";
+  return["word",leg(i[0]==="Caps"?"Caps Lock":i[0])+(ic?svg(ic):"")];
+}
+KEYS.forEach((k,idx)=>{
   byName[k.name]=k;const i=info(k.name);if(i[1])byCode[i[1]]=k.name;
-  const w=W[k.name]||1,b=document.createElement("button");b.className=/^(Esc|Enter)$/.test(k.name)?"key accent":"key";b.tabIndex=-1;b.dataset.key=k.name;
-  b.setAttribute("aria-label",k.name);b.title=`${k.name}: row ${k.row}, col ${k.col}, LED SW${k.sw} CS${k.cs}`;
+  const w=W[k.name]||1,b=document.createElement("button"),[cls,html]=legend(k.name);k.w=w;
+  b.className=`key ${/^(Esc|Enter)$/.test(k.name)?"accent":ALPHA.test(k.name)?"":"mod"} ${cls}`;b.tabIndex=idx?-1:0;b.dataset.key=k.name;
+  k.holds=/Fn$/.test(k.name)||MOD.test(sent(k.name));
+  b.setAttribute("aria-label",k.name.replace("_"," / "));b.title=`${k.name}: row ${k.row}, col ${k.col}, LED SW${k.sw} CS${k.cs}`;
   b.style.cssText=`left:${(k.x-w/2)/18.25*100}%;top:${(k.y-.5)/6.5*100}%;width:${w/18.25*100}%;height:${100/6.5}%`;
-  const s=document.createElement("span");s.textContent=i[0];b.append(s);k.el=b;$("kb").append(b);
-  b.addEventListener("pointerdown",e=>{e.preventDefault();
-    if(/Fn$/.test(k.name)||MOD.test(sent(k.name))){k.latch=!k.latch;k.latch?press(k.name):release(k.name);draw();return}
-    b.setPointerCapture(e.pointerId);press(k.name)});
+  b.innerHTML=`<span class="cap"><span class="top">${html}</span></span>`;k.el=b;$("kb").append(b);
+  // No two LEDs look quite the same. The spread is fixed per key so it doesn't flicker.
+  const vary=(idx*7919%97)/97,led=document.createElement("i"),lw=Math.min(w,2.4)*.98;
+  led.style.cssText=`left:${(k.x-lw/2)/18.25*100}%;top:${(k.y-.49)/6.5*100}%;width:${lw/18.25*100}%;height:${98/6.5}%;--o:${(.42+vary*.36).toFixed(2)}`;
+  k.led=led;$("leds").append(led);
+  const hold=()=>{k.latch=!k.latch;k.latch?press(k.name):release(k.name);draw()};
+  const start=()=>{engaged=true;if(!fn()&&!modHeld())pick(k.name);press(k.name)};
+  b.addEventListener("pointerdown",e=>{if(e.button)return;e.preventDefault();
+    if(k.holds){engaged=true;hold();return}
+    b.setPointerCapture(e.pointerId);start()});
   const up=()=>{if(!k.latch)release(k.name)};
   b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up);
-}
+  // Without a mouse: arrows move between keycaps, Enter or Space presses one.
+  b.addEventListener("keydown",e=>{
+    const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+    if(dir){e.preventDefault();e.stopPropagation();
+      const to=KEYS.filter(o=>dir[0]?o.row===k.row&&(o.x-k.x)*dir[0]>0:(o.row-k.row)===dir[1]).sort((a,c)=>Math.abs(a.x-k.x)-Math.abs(c.x-k.x))[0];
+      if(to){b.tabIndex=-1;to.el.tabIndex=0;to.el.focus()}}
+    else if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();if(!e.repeat)k.holds?hold():start()}
+  });
+  b.addEventListener("keyup",e=>{if(e.key==="Enter"||e.key===" "){e.stopPropagation();if(!k.holds)up()}});
+  b.addEventListener("blur",()=>{if(!k.latch&&down.has(k.name)&&!k.holds)release(k.name)});
+});
 for(let i=0;i<17;i++)$("cols").insertAdjacentHTML("beforeend",`<i>${i}</i>`);
 for(let i=0;i<6;i++)$("rows").insertAdjacentHTML("beforeend",`<i>${i}</i>`);
 const unlatch=()=>{KEYS.forEach(k=>k.latch=false);releaseAll();draw()};
 addEventListener("keydown",e=>{
   // Leave Command shortcuts and form controls to the browser.
   if(!$("real").checked||e.metaKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||(e.target.tagName==="BUTTON"&&/^(Enter|Space|Tab)$/.test(e.code)))return;
-  const n=byCode[e.code];if(!n)return;e.preventDefault();
+  if(e.code==="Tab"&&(e.shiftKey||!engaged))return;
+  const n=byCode[e.code];if(!n)return;e.preventDefault();engaged=true;
   if(!e.repeat){press(n);if(n==="Caps")setTimeout(release,80,n)}
 });
 addEventListener("keyup",e=>{const n=byCode[e.code];if(n&&!byName[n].latch)release(n)});
@@ -332,9 +499,10 @@ const goIdle=()=>{if(state!=="active")return;state="idle";log("led","45 s withou
 $("idle").onclick=()=>{unlatch();goIdle()};
 $("sleep").onclick=()=>{if(state==="sleep")return;unlatch();state="sleep";log("pwr","deep sleep, all columns held high so any key can wake it");draw()};
 $("power").onclick=()=>{unlatch();$("log").textContent="";startup()};
-listMacros();showMacro();canAdd();
+listMacros();canAdd();
 setInterval(()=>{if(state==="active"&&!down.size&&Date.now()-lastKey>=45000)goIdle()},500);
 setInterval(()=>{if(state!=="active"||!flash.auto||!flash.on)return;const t=target(),v=Math.abs(t-lux)<1?t:lux+(t-lux)*.5;if(v!==lux){lux=v;log("als",`room is ${env.room==="day"?"daylight":env.room}, backlight moving to ${Math.round(v)}%`);draw()}},5000);
+new ResizeObserver(lcd).observe($("oled"));
 startup();
 </script>
 </body>

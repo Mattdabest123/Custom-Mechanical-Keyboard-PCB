@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build simulator/index.html from the template and the PCB's key/LED table."""
-import csv, json
+import base64, csv, json
 from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
@@ -21,5 +21,16 @@ html = (root / "simulator/template.html").read_text()
 marker = "/*KEYS*/[]"
 if html.count(marker) != 1:
     raise SystemExit("Key marker missing from template.html")
+# Fonts go inside the page so it works offline from the ZIP. Licenses are in simulator/fonts.
+fonts = ""
+for family, name, kind, weight in (
+        ("Dela Gothic One", "dela-gothic-one-title-only.woff2", "woff2", "400"),
+        ("National Park", "national-park.woff2", "woff2", "400 700"),
+        ("Routed Gothic", "routed-gothic.ttf", "truetype", "400")):
+    data = base64.b64encode((root / "simulator/fonts" / name).read_bytes()).decode()
+    fonts += f'@font-face{{font-family:"{family}";font-weight:{weight};src:url(data:font/{kind};base64,{data}) format("{kind}")}}\n'
+if html.count("/*FONTS*/") != 1:
+    raise SystemExit("Font marker missing from template.html")
+html = html.replace("/*FONTS*/", fonts)
 (root / "simulator/index.html").write_text(html.replace(marker, json.dumps(keys)))
 print("Wrote simulator/index.html with 84 keys")

@@ -93,7 +93,7 @@ To download it from the GitHub page instead, click the **main** button above the
 ### Try a macro
 
 1. Click **F3** on the on-screen keyboard. Its example text appears under **What the computer receives**.
-2. Under **KB84 Setup**, change the text and click **Save to keyboard**.
+2. Clicking the key also opens its settings under **Macros**. Change the text and click **Save to keyboard**.
 3. Click **F3** again to see your own text.
 
 ### Try the fingerprint sensor
