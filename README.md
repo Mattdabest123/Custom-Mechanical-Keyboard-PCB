@@ -1,12 +1,16 @@
 # Keyboard simulator for every VIA keyboard, plus the KB84 PCB
 
-**This repo isn't just about one keyboard.** It has a keyboard simulator that runs in your browser and works with **every custom keyboard [VIA](https://usevia.app) supports: 2,064 of them** as of December 2026. Plug yours in, or look it up by name, and the keyboard on screen changes to match it.
+See any of the **2,064 custom keyboards [VIA](https://usevia.app) supports** in your browser. Look yours up by name or plug it in, and the keyboard on screen changes to match it.
 
-It's also the home of the **KB84**, an open 84-key wireless keyboard PCB, which the simulator shows by default.
+### ▶ [Try the simulator](https://mattdabest123.github.io/Custom-Mechanical-Keyboard-PCB/simulator/)
 
-**[Download the simulator (ZIP)](https://github.com/Mattdabest123/Custom-Mechanical-Keyboard-PCB/archive/refs/heads/KB84-Software.zip)** and open `simulator/index.html`. There's nothing to install. [Step-by-step instructions](#download-and-open-it)
+Nothing to install. It's free and works on phones too.
 
-![The simulator showing a Keychron Q10, a split-layout keyboard with a knob](images/software-any-keyboard.png)
+![Looking up a Keychron Q10 in the simulator, then turning on the wave light effect](images/simulator-demo.gif)
+
+This repo is also the home of the **KB84**, an open 84-key wireless keyboard PCB designed in KiCad. The simulator shows it by default.
+
+**Have a VIA keyboard?** Finding a plugged-in keyboard hasn't been tested on a real one yet. Please [try it](https://mattdabest123.github.io/Custom-Mechanical-Keyboard-PCB/simulator/) and [tell me how it went](https://github.com/Mattdabest123/Custom-Mechanical-Keyboard-PCB/issues/new).
 
 | I want to... | Go to |
 |---|---|
@@ -18,7 +22,7 @@ It's also the home of the **KB84**, an open 84-key wireless keyboard PCB, which 
 
 **Plug it in (Chrome or Edge on a computer)**
 
-1. Open the simulator and click **Keyboard: KB84** near the top.
+1. Open [the simulator](https://mattdabest123.github.io/Custom-Mechanical-Keyboard-PCB/simulator/) and click **Keyboard: KB84** near the top.
 2. Click **Find my keyboard** and choose yours from the browser's list.
 3. The keyboard on screen changes to your layout, with labels read from your keyboard's own settings.
 
@@ -38,6 +42,8 @@ After you've allowed it once, the simulator switches to that keyboard whenever y
 - Picking a new keyboard needs internet, because its layout loads from VIA's site. The last one you used is remembered.
 
 ## Software features
+
+![The simulator showing a Keychron Q10, a split-layout keyboard with a knob](images/software-any-keyboard.png)
 
 **For every keyboard**
 
@@ -66,15 +72,14 @@ After you've allowed it once, the simulator switches to that keyboard whenever y
 
 > The simulator is a demo. The KB84's own firmware isn't written yet. **Don't enter real passwords.**
 
-### Download and open it
+### Use it offline
 
-1. **[Download the software (ZIP)](https://github.com/Mattdabest123/Custom-Mechanical-Keyboard-PCB/archive/refs/heads/KB84-Software.zip)**.
-2. Unzip the file. On a Mac, double-click it. On Windows, right-click it and choose **Extract All**.
-3. Open the unzipped folder, then the `simulator` folder.
-4. Double-click `index.html`. To use a plugged-in keyboard, open it in Chrome or Edge.
-5. New here? Click **Tutorial** in the top-right corner.
+The [online version](https://mattdabest123.github.io/Custom-Mechanical-Keyboard-PCB/simulator/) is the easiest way to use it. To keep a copy on your computer:
 
-The software is in the [`simulator`](simulator) folder. The ZIP comes from the [`KB84-Software`](https://github.com/Mattdabest123/Custom-Mechanical-Keyboard-PCB/tree/KB84-Software) branch, which leaves out the PCB files, so it's a smaller download.
+1. **[Download the software (ZIP)](https://github.com/Mattdabest123/Custom-Mechanical-Keyboard-PCB/archive/refs/heads/KB84-Software.zip)** and unzip it.
+2. Open the `simulator` folder and double-click `index.html`. To use a plugged-in keyboard, open it in Chrome or Edge.
+
+The ZIP comes from the [`KB84-Software`](https://github.com/Mattdabest123/Custom-Mechanical-Keyboard-PCB/tree/KB84-Software) branch, which leaves out the PCB files, so it's a smaller download.
 
 ### Try a macro
 
@@ -161,7 +166,7 @@ The board is 353 × 129 mm with 4 layers: signals, ground, 3.3 V, signals. All t
 
 | Path | Contents |
 |---|---|
-| [`simulator/`](simulator) | The keyboard simulator. Open `index.html` in a browser |
+| [`simulator/`](simulator) | The keyboard simulator, also [online](https://mattdabest123.github.io/Custom-Mechanical-Keyboard-PCB/simulator/) |
 | [`KB84_Main/`](KB84_Main) | KiCad project: schematic, board, symbols and footprints |
 | [`KB84_Main/fab/schematic.pdf`](KB84_Main/fab/schematic.pdf) | Schematic you can read without KiCad |
 | [`KB84_Main/fab/`](KB84_Main/fab) | Gerbers, parts lists (BOM) and placement files (CPL) |
