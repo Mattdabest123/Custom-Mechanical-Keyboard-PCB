@@ -53,7 +53,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:16px}
 
 /* ---- the case */
 .scroll{overflow-x:auto;padding:0 0 26px;margin:0 -16px;padding-inline:16px}
-#case{--bw:18.25;--bh:6.5;position:relative;min-width:calc(var(--bw)*43.8px);max-width:calc(var(--bw)*62.5px + 54px);background:var(--case);border-radius:7px;padding:19px 20px 22px;
+#case{--bw:18.25;--bh:6.5;position:relative;max-width:calc(var(--bw)*62.5px + 54px);background:var(--case);border-radius:7px;padding:19px 20px 22px;
   box-shadow:inset 0 2px 0 var(--case-lip),0 9px 0 var(--case-edge),0 18px 16px -4px var(--cast)}
 #plate{position:relative;background:var(--plate);border-radius:3px;padding:7px;overflow:hidden;
   box-shadow:0 0 0 2px var(--case-edge),0 3px 0 1px var(--case-lip)}
@@ -172,6 +172,14 @@ textarea{display:block;resize:vertical;min-height:84px;font-size:18px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0 0 24px;max-width:430px}dt{color:var(--ink-soft)}dd{margin:0;font-variant-numeric:tabular-nums}
 #log{height:210px;overflow:auto;margin:0;padding:8px 10px;background:var(--well);font:14px/1.5 "National Park",sans-serif;font-variant-numeric:tabular-nums;white-space:pre-wrap;tab-size:58px}
 @media(max-width:700px){.pickrow{grid-template-columns:minmax(0,1fr)}}
+/* the whole keyboard fits on small screens, so the legends grow to stay readable */
+@media(max-width:860px){#case{padding:11px 11px 14px}#plate{padding:5px}}
+@media(max-width:640px){
+  .scroll{margin:0 -10px;padding-inline:0}#case{padding:7px 7px 10px;border-radius:5px;box-shadow:inset 0 1px 0 var(--case-lip),0 5px 0 var(--case-edge),0 11px 10px -4px var(--cast)}#plate{padding:3px}
+  .top{inset:calc(var(--u)*.03) calc(var(--u)*.06) calc(var(--u)*.13);font-size:calc(var(--u)*.44)}
+  .two .leg{font-size:calc(var(--u)*.36);top:calc(var(--u)*.04)}.two .low{top:auto;bottom:calc(var(--u)*.03)}
+  .word .leg{font-size:calc(var(--u)*.29)}.word .low{font-size:calc(var(--u)*.25)}
+}
 @media(max-width:860px){.setup,.bench{grid-template-columns:minmax(0,1fr);gap:36px}.print{max-width:420px}}
 @media(max-width:640px){#tour{flex-direction:column;align-items:stretch}#tour .btns{justify-content:flex-end}#tCount{margin-right:auto}}
 @media(max-width:520px){.out{grid-template-columns:minmax(0,1fr)}#hid{text-align:left;order:1}.out .btns{order:2}}
