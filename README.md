@@ -17,6 +17,7 @@ This repo is also the home of the **KB84**, an open 84-key wireless keyboard PCB
 | See my own keyboard in the simulator | [Use your own keyboard](#use-your-own-keyboard) |
 | Know what the software does | [Software features](#software-features) |
 | Look at the keyboard PCB | [The KB84 keyboard](#the-kb84-keyboard) |
+| See the skills behind this project | [Skills I learned](#skills-i-learned) |
 
 ## Use your own keyboard
 
@@ -161,6 +162,19 @@ The module doesn't have enough free pins for a full key matrix. Three shift regi
 The board is 353 × 129 mm with 4 layers: signals, ground, 3.3 V, signals. All the surface-mount parts are on the bottom, except the light sensor and its capacitor.
 
 ![Bottom of the KB84 main board](images/main-board-bottom.png)
+
+## Skills I learned
+
+| Skill | What I did |
+|---|---|
+| **Hardware and software integration** | Connected a browser app to physical keyboards over USB (WebHID). Tested with a simulated device, not yet with a real one |
+| **Embedded firmware tools** | Set up a repeatable ZMK and Zephyr build environment for the nRF52840. The keyboard's own firmware isn't written yet |
+| **Simulation and prototyping** | Built a simulator to try key layers, macros, lighting and battery behavior before the hardware exists |
+| **JavaScript and Python** | Used JavaScript for the simulator and Python scripts to generate the page and update the keyboard list |
+| **Git and GitHub** | Used branches, merges and GitHub Pages to develop and publish the project |
+| **User-focused design** | Added a tutorial, phone layout, keyboard-only use and reduced-motion support |
+
+Claude Code, an AI coding tool, wrote most of the code. I set the requirements and directed the design. For the PCB skills, see [TKL-Keyboard-PCB](https://github.com/Mattdabest123/TKL-Keyboard-PCB#skills-i-learned).
 
 ## What's in this repo
 
